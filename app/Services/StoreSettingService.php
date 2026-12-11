@@ -14,8 +14,7 @@ class StoreSettingService
      * @var array<string, string>
      */
     protected array $defaults = [
-        'store_name' => 'Pet Care & Shop',
-        'store_address' => 'Jl. Flamboyan No. 18, Jakarta',
+        'store_name' => 'Aurora Vetcare',
         'store_phone' => '0812-3456-7890',
         'store_email' => 'info@petcareshop.local',
         'store_logo' => '',
@@ -25,6 +24,8 @@ class StoreSettingService
         'tax_percentage' => '0',
         'currency' => 'Rp',
         'timezone' => 'Asia/Jakarta',
+        'default_min_stock' => '5',
+        'initial_capital' => '0',
     ];
 
     /**
