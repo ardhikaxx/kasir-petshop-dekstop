@@ -38,6 +38,8 @@ class SettingController extends Controller
 
         // Set tax_enabled properly as boolean string '1' or '0'
         $data['tax_enabled'] = $request->boolean('tax_enabled') ? '1' : '0';
+        $data['default_min_stock'] = (string) ($data['default_min_stock'] ?? '5');
+        $data['initial_capital'] = (string) ($data['initial_capital'] ?? '0');
 
         $this->settingService->updateMany($data);
 
