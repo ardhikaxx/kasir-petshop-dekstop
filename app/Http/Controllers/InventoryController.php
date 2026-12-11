@@ -45,6 +45,14 @@ class InventoryController extends Controller
             $product = Product::findOrFail($request->validated('product_id'));
             $quantity = (int) $request->validated('quantity');
             $costPrice = $request->filled('cost_price') ? (float) $request->validated('cost_price') : null;
+            $totalCapital = $request->filled('total_capital') ? (float) $request->validated('total_capital') : null;
+
+            if (($costPrice === null || $costPrice <= 0) && $totalCapital !== null && $totalCapital > 0) {
+                $costPrice = round($totalCapital / $quantity, 2);
+            }
+
+            $recordExpense = $request->boolean('record_capital_expense');
+            $paymentMethod = $request->input('payment_method', 'cash');
             $refNumber = $request->validated('reference_number');
             $notes = $request->validated('notes');
 
@@ -53,7 +61,9 @@ class InventoryController extends Controller
                 $quantity,
                 $costPrice,
                 $refNumber,
-                $notes
+                $notes,
+                $recordExpense,
+                $paymentMethod
             );
 
             return redirect()->route('inventory.index')
