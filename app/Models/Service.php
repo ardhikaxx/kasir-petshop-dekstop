@@ -69,4 +69,25 @@ class Service extends Model
     {
         $query->where('is_active', true);
     }
+
+    /**
+     * Estimated profit per service execution.
+     */
+    public function getProfitPerUnitAttribute(): float
+    {
+        return round((float) $this->price - (float) $this->cost_price, 2);
+    }
+
+    /**
+     * Profit margin percentage relative to service price.
+     */
+    public function getMarginPercentageAttribute(): float
+    {
+        $price = (float) $this->price;
+        if ($price <= 0) {
+            return 0.0;
+        }
+
+        return round(($this->profit_per_unit / $price) * 100, 1);
+    }
 }
