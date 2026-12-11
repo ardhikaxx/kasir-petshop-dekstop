@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CapitalExpense;
 use App\Models\Product;
 use App\Models\Service;
 use App\Models\Transaction;
@@ -28,12 +29,30 @@ class ReportService
 
         $todayTotalRevenue = (float) $todayTransactions->sum('grand_total');
         $todayTransactionsCount = $todayTransactions->count();
+        $todayTotalCost = (float) $todayTransactions->sum('total_cost');
 
         // Estimated Gross Profit: (grand_total - tax_amount) - total_cost
         $todayGrossProfit = 0.0;
         foreach ($todayTransactions as $tx) {
             $todayGrossProfit += $tx->estimated_gross_profit;
         }
+
+        // Capital & Operational Expenses today
+        $todayExpenses = CapitalExpense::query()
+            ->whereDate('expense_date', $today)
+            ->get();
+
+        $todayOperationalExpenses = (float) $todayExpenses->whereIn('category', ['operasional', 'lainnya'])->sum('amount');
+        $todayStockCapital = (float) $todayExpenses->where('category', 'kulakan')->sum('amount');
+        $todayCapitalSpent = (float) $todayExpenses->sum('amount');
+        $todayNetProfit = round($todayGrossProfit - $todayOperationalExpenses, 2);
+
+        // Total capital value currently in inventory stock
+        $totalInventoryCapital = (float) Product::query()
+            ->active()
+            ->where('stock', '>', 0)
+            ->selectRaw('SUM(cost_price * stock) as total_inventory_capital')
+            ->value('total_inventory_capital');
 
         // Low stock and product counts
         $lowStockCount = Product::query()->active()->lowStock()->count();
@@ -79,7 +98,13 @@ class ReportService
         return [
             'today_revenue' => $todayTotalRevenue,
             'today_transactions_count' => $todayTransactionsCount,
+            'today_total_cost' => round($todayTotalCost, 2),
             'today_gross_profit' => round($todayGrossProfit, 2),
+            'today_operational_expenses' => round($todayOperationalExpenses, 2),
+            'today_stock_capital' => round($todayStockCapital, 2),
+            'today_capital_spent' => round($todayCapitalSpent, 2),
+            'today_net_profit' => $todayNetProfit,
+            'total_inventory_capital' => round($totalInventoryCapital, 2),
             'low_stock_count' => $lowStockCount,
             'out_of_stock_count' => $outOfStockCount,
             'in_stock_count' => $inStockCount,
@@ -116,6 +141,20 @@ class ReportService
         foreach ($transactions as $tx) {
             $estimatedGrossProfit += $tx->estimated_gross_profit;
         }
+
+        // Capital & Operational Expenses in Period
+        $capitalExpenses = CapitalExpense::query()
+            ->whereDate('expense_date', '>=', $start->format('Y-m-d'))
+            ->whereDate('expense_date', '<=', $end->format('Y-m-d'))
+            ->orderByDesc('expense_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $operationalExpenses = (float) $capitalExpenses->whereIn('category', ['operasional', 'lainnya'])->sum('amount');
+        $stockCapitalSpent = (float) $capitalExpenses->where('category', 'kulakan')->sum('amount');
+        $initialCapitalSpent = (float) $capitalExpenses->where('category', 'modal_awal')->sum('amount');
+        $totalCapitalSpent = (float) $capitalExpenses->sum('amount');
+        $netProfit = round($estimatedGrossProfit - $operationalExpenses, 2);
 
         $paymentBreakdown = [
             'cash' => [
@@ -161,6 +200,12 @@ class ReportService
             'total_tax' => $totalTax,
             'total_cost' => $totalCost,
             'estimated_gross_profit' => round($estimatedGrossProfit, 2),
+            'operational_expenses' => round($operationalExpenses, 2),
+            'stock_capital_spent' => round($stockCapitalSpent, 2),
+            'initial_capital_spent' => round($initialCapitalSpent, 2),
+            'total_capital_spent' => round($totalCapitalSpent, 2),
+            'net_profit' => $netProfit,
+            'capital_expenses' => $capitalExpenses,
             'payment_breakdown' => $paymentBreakdown,
             'daily_points' => $dailyPoints,
             'transactions' => $transactions,
