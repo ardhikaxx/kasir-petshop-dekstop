@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Services\ProductService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -61,8 +62,9 @@ class ProductController extends Controller
     {
         $categories = Category::all();
         $suggestedSku = $this->productService->generateSku();
+        $defaultMinStock = (int) Setting::get('default_min_stock', 5);
 
-        return view('products.create', compact('categories', 'suggestedSku'));
+        return view('products.create', compact('categories', 'suggestedSku', 'defaultMinStock'));
     }
 
     /**
