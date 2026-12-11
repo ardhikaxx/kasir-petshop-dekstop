@@ -8,7 +8,7 @@ test('can retrieve default settings and update store settings', function () {
 
     $settings = $service->getAll();
     expect($settings)->toBeArray()
-        ->and($settings['store_name'])->toBe('Pet Care & Shop');
+        ->and($settings['store_name'])->toBe('Aurora Vetcare');
 
     $service->updateMany([
         'store_name' => 'Meow & Woof Pet Clinic & Shop',
