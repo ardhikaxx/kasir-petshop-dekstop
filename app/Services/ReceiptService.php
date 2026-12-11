@@ -17,8 +17,7 @@ class ReceiptService
     {
         $transaction->load('items');
 
-        $storeName = Setting::get('store_name', 'Pet Care & Shop');
-        $storeAddress = Setting::get('store_address', 'Jl. Flamboyan No. 18, Jakarta');
+        $storeName = Setting::get('store_name', 'Aurora Vetcare');
         $storePhone = Setting::get('store_phone', '0812-3456-7890');
         $receiptFooter = Setting::get('receipt_footer', 'Terima kasih atas kunjungan Anda!');
         $paperSize = Setting::get('receipt_paper_size', '58mm');
@@ -26,7 +25,6 @@ class ReceiptService
 
         return [
             'store_name' => $storeName,
-            'store_address' => $storeAddress,
             'store_phone' => $storePhone,
             'receipt_footer' => $receiptFooter,
             'paper_size' => $paperSize,
@@ -45,8 +43,7 @@ class ReceiptService
     {
         $transaction->load('items');
 
-        $storeName = Setting::get('store_name', 'PET CARE & SHOP');
-        $storeAddress = Setting::get('store_address', 'Jl. Flamboyan No. 18, Jakarta');
+        $storeName = Setting::get('store_name', 'AURORA VETCARE');
         $storePhone = Setting::get('store_phone', '0812-3456-7890');
         $receiptFooter = Setting::get('receipt_footer', 'Terima kasih atas kunjungan Anda!');
 
@@ -60,9 +57,6 @@ class ReceiptService
 
         $out = [];
         $out[] = str_pad($storeName, $width, ' ', STR_PAD_BOTH);
-        if ($storeAddress) {
-            $out[] = str_pad($storeAddress, $width, ' ', STR_PAD_BOTH);
-        }
         if ($storePhone) {
             $out[] = str_pad("Telp: {$storePhone}", $width, ' ', STR_PAD_BOTH);
         }
