@@ -205,11 +205,11 @@ namespace KasirPetShopLauncher
                     {
                         _trayIcon.Icon = SystemIcons.Application;
                     }
-                    _trayIcon.Text = "Kasir Pet Shop Desktop (Aktif)";
+                    _trayIcon.Text = "Aurora Vetcare Desktop (Aktif)";
                     _trayIcon.Visible = true;
 
                     ContextMenu contextMenu = new ContextMenu();
-                    MenuItem header = new MenuItem("🐾 Kasir Pet Shop Desktop (Aktif)");
+                    MenuItem header = new MenuItem("Aurora Vetcare Desktop (Aktif)");
                     header.Enabled = false;
                     contextMenu.MenuItems.Add(header);
                     contextMenu.MenuItems.Add("-");
@@ -225,7 +225,7 @@ namespace KasirPetShopLauncher
                     });
                     contextMenu.MenuItems.Add("-");
 
-                    contextMenu.MenuItems.Add("Tutup Kasir Pet Shop (Keluar)", delegate {
+                    contextMenu.MenuItems.Add("Tutup Aurora Vetcare (Keluar)", delegate {
                         Log("User clicked Tutup Kasir Pet Shop.");
                         CleanupPhp();
                         if (_trayIcon != null)
@@ -242,7 +242,7 @@ namespace KasirPetShopLauncher
 
                     _trayIcon.ShowBalloonTip(
                         3000,
-                        "Kasir Pet Shop Desktop",
+                        "Aurora Vetcare Desktop",
                         "Aplikasi berjalan offline. Klik ganda ikon ini kapan saja untuk membuka layar kasir.",
                         ToolTipIcon.Info
                     );
@@ -409,7 +409,7 @@ namespace KasirPetShopLauncher
             try
             {
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                string shortcutPath = Path.Combine(desktop, "Kasir Pet Shop.lnk");
+                string shortcutPath = Path.Combine(desktop, "Aurora Vetcare.lnk");
 
                 Type shellType = Type.GetTypeFromProgID("WScript.Shell");
                 if (shellType != null)
@@ -418,7 +418,7 @@ namespace KasirPetShopLauncher
                     object shortcut = shell.GetType().InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { shortcutPath });
                     shortcut.GetType().InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { exePath });
                     shortcut.GetType().InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { projectDir });
-                    shortcut.GetType().InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "Aplikasi Kasir Pet Shop Desktop Offline" });
+                    shortcut.GetType().InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "Aplikasi Kasir & Klinik Aurora Vetcare Desktop Offline" });
                     shortcut.GetType().InvokeMember("IconLocation", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { exePath + ",0" });
                     shortcut.GetType().InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, shortcut, null);
                 }
