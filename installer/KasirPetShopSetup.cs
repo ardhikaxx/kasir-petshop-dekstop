@@ -63,12 +63,12 @@ namespace KasirPetShopInstaller
 
         private void InitializeComponent()
         {
-            this.Text = "Instalasi Kasir Pet Shop Desktop v1.0.0";
+            this.Text = "Instalasi Aurora Vetcare Desktop v1.0.0";
             this.Size = new Size(580, 430);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.BackColor = Color.FromArgb(255, 245, 245);
+            this.BackColor = Color.FromArgb(250, 245, 240); // #FAF5F0
             this.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
 
             try
@@ -81,10 +81,10 @@ namespace KasirPetShopInstaller
             headerPanel = new Panel();
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = 82;
-            headerPanel.BackColor = Color.FromArgb(216, 140, 154); // Mauve/Rose #D88C9A
+            headerPanel.BackColor = Color.FromArgb(145, 92, 77); // Aurora Terracotta #915C4D
 
             titleLabel = new Label();
-            titleLabel.Text = "🐾 Kasir Pet Shop Desktop";
+            titleLabel.Text = "Aurora Vetcare Desktop";
             titleLabel.ForeColor = Color.White;
             titleLabel.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
             titleLabel.Location = new Point(20, 14);
@@ -92,8 +92,8 @@ namespace KasirPetShopInstaller
             headerPanel.Controls.Add(titleLabel);
 
             subtitleLabel = new Label();
-            subtitleLabel.Text = "Sistem Kasir POS & Inventaris Pet Shop (100% Offline, Mandiri)";
-            subtitleLabel.ForeColor = Color.FromArgb(253, 232, 232); // Rose soft #FDE8E8
+            subtitleLabel.Text = "Sistem Kasir POS & Inventaris Aurora Vetcare (100% Offline)";
+            subtitleLabel.ForeColor = Color.FromArgb(248, 239, 234); // Soft Alabaster #F8EFEA
             subtitleLabel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             subtitleLabel.Location = new Point(23, 46);
             subtitleLabel.AutoSize = true;
@@ -156,7 +156,7 @@ namespace KasirPetShopInstaller
             bodyPanel.Controls.Add(startMenuShortcutCheckBox);
 
             launchCheckBox = new CheckBox();
-            launchCheckBox.Text = "Jalankan Kasir Pet Shop setelah instalasi selesai";
+            launchCheckBox.Text = "Jalankan Aurora Vetcare setelah instalasi selesai";
             launchCheckBox.Checked = true;
             launchCheckBox.Location = new Point(24, 145);
             launchCheckBox.AutoSize = true;
@@ -172,7 +172,7 @@ namespace KasirPetShopInstaller
 
             installButton = new Button();
             installButton.Text = "Pasang Sekarang";
-            installButton.BackColor = Color.FromArgb(216, 140, 154); // #D88C9A
+            installButton.BackColor = Color.FromArgb(145, 92, 77); // #915C4D
             installButton.ForeColor = Color.White;
             installButton.FlatStyle = FlatStyle.Flat;
             installButton.FlatAppearance.BorderSize = 0;
@@ -208,7 +208,7 @@ namespace KasirPetShopInstaller
 
             progressDetailLabel = new Label();
             progressDetailLabel.Text = "Memulai ekstraksi komponen mandiri...";
-            progressDetailLabel.ForeColor = Color.FromArgb(138, 110, 115);
+            progressDetailLabel.ForeColor = Color.FromArgb(122, 101, 94); // #7A655E
             progressDetailLabel.Location = new Point(24, 115);
             progressDetailLabel.Size = new Size(510, 50);
             progressDetailLabel.Visible = false;
@@ -216,8 +216,8 @@ namespace KasirPetShopInstaller
 
             // Finish Controls (hidden initially)
             finishTitleLabel = new Label();
-            finishTitleLabel.Text = "🎉 Instalasi Berhasil!";
-            finishTitleLabel.ForeColor = Color.FromArgb(183, 110, 121); // #B76E79
+            finishTitleLabel.Text = "Instalasi Berhasil!";
+            finishTitleLabel.ForeColor = Color.FromArgb(122, 75, 62); // #7A4B3E
             finishTitleLabel.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
             finishTitleLabel.Location = new Point(24, 30);
             finishTitleLabel.AutoSize = true;
@@ -225,11 +225,11 @@ namespace KasirPetShopInstaller
             bodyPanel.Controls.Add(finishTitleLabel);
 
             finishDescLabel = new Label();
-            finishDescLabel.Text = "Kasir Pet Shop Desktop telah berhasil dipasang di komputer Anda.\n\n" +
+            finishDescLabel.Text = "Aurora Vetcare Desktop telah berhasil dipasang di komputer Anda.\n\n" +
                                    "• Seluruh runtime PHP & Laravel 13 telah terbundel secara mandiri.\n" +
                                    "• Database SQLite telah diinisialisasi dan siap digunakan offline.\n" +
                                    "• Anda dapat membuka aplikasi kapan saja melalui shortcut Desktop atau Start Menu.";
-            finishDescLabel.ForeColor = Color.FromArgb(67, 49, 51);
+            finishDescLabel.ForeColor = Color.FromArgb(56, 38, 32); // #382620
             finishDescLabel.Location = new Point(24, 75);
             finishDescLabel.Size = new Size(510, 120);
             finishDescLabel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
@@ -238,7 +238,7 @@ namespace KasirPetShopInstaller
 
             finishButton = new Button();
             finishButton.Text = "Selesai";
-            finishButton.BackColor = Color.FromArgb(216, 140, 154); // #D88C9A
+            finishButton.BackColor = Color.FromArgb(145, 92, 77); // #915C4D
             finishButton.ForeColor = Color.White;
             finishButton.FlatStyle = FlatStyle.Flat;
             finishButton.FlatAppearance.BorderSize = 0;
@@ -440,10 +440,10 @@ namespace KasirPetShopInstaller
             {
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                 CreateShortcut(
-                    Path.Combine(desktop, "Kasir Pet Shop.lnk"),
+                    Path.Combine(desktop, "Aurora Vetcare.lnk"),
                     installedExePath,
                     targetInstallDir,
-                    "Aplikasi Kasir Pet Shop Desktop Offline"
+                    "Aplikasi Kasir & Klinik Aurora Vetcare Desktop Offline"
                 );
             }
 
@@ -451,10 +451,10 @@ namespace KasirPetShopInstaller
             {
                 string startMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
                 CreateShortcut(
-                    Path.Combine(startMenu, "Kasir Pet Shop.lnk"),
+                    Path.Combine(startMenu, "Aurora Vetcare.lnk"),
                     installedExePath,
                     targetInstallDir,
-                    "Aplikasi Kasir Pet Shop Desktop Offline"
+                    "Aplikasi Kasir & Klinik Aurora Vetcare Desktop Offline"
                 );
             }
 
@@ -523,9 +523,9 @@ namespace KasirPetShopInstaller
                 {
                     if (key != null)
                     {
-                        key.SetValue("DisplayName", "Kasir Pet Shop Desktop");
+                        key.SetValue("DisplayName", "Aurora Vetcare Desktop");
                         key.SetValue("DisplayVersion", "1.0.0");
-                        key.SetValue("Publisher", "Pet Shop Solutions");
+                        key.SetValue("Publisher", "Aurora Vetcare");
                         key.SetValue("InstallLocation", installDir);
                         key.SetValue("DisplayIcon", exePath + ",0");
                         key.SetValue("UninstallString", "\"" + uninstallerExe + "\"");
