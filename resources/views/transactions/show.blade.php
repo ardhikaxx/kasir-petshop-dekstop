@@ -42,7 +42,7 @@
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns: 1fr 340px; gap:1.25rem;">
+<div class="grid-main-aside">
     <!-- Left Column: Transaction Details Table -->
     <div>
         <div class="card" style="margin-bottom:1.25rem;">
@@ -82,9 +82,11 @@
                             <tr>
                                 <th>Item</th>
                                 <th>Tipe</th>
-                                <th style="text-align:right;">Harga Satuan</th>
+                                <th style="text-align:right;">Modal / Pcs</th>
+                                <th style="text-align:right;">Harga Jual</th>
                                 <th style="text-align:center;">Qty</th>
                                 <th style="text-align:right;">Subtotal</th>
+                                <th style="text-align:right;">Untung Item</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -103,8 +105,14 @@
                                             {{ $item->item_type === 'product' ? 'Produk Fisik' : 'Layanan Jasa' }}
                                         </span>
                                     </td>
+                                    <td style="text-align:right;color:var(--text-muted);">
+                                        Rp {{ number_format($item->cost_price, 0, ',', '.') }}
+                                    </td>
                                     <td style="text-align:right;">
-                                        Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                                        <div>Rp {{ number_format($item->unit_price, 0, ',', '.') }}</div>
+                                        <div style="font-size:0.72rem;color:{{ $item->unit_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                            {{ $item->unit_profit >= 0 ? '+' : '' }}Rp {{ number_format($item->unit_profit, 0, ',', '.') }}/pcs
+                                        </div>
                                     </td>
                                     <td style="text-align:center;font-weight:700;">
                                         {{ $item->quantity }}
@@ -112,19 +120,27 @@
                                     <td style="text-align:right;font-weight:700;">
                                         Rp {{ number_format($item->subtotal, 0, ',', '.') }}
                                     </td>
+                                    <td style="text-align:right;white-space:nowrap;">
+                                        <div style="font-weight:700;color:{{ $item->total_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                            {{ $item->total_profit >= 0 ? '+' : '' }}Rp {{ number_format($item->total_profit, 0, ',', '.') }}
+                                        </div>
+                                        <div style="font-size:0.72rem;color:var(--text-muted);">
+                                            Modal: Rp {{ number_format($item->total_cost, 0, ',', '.') }}
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="4" style="text-align:right;font-weight:600;">Subtotal:</td>
+                                <td colspan="6" style="text-align:right;font-weight:600;">Subtotal:</td>
                                 <td style="text-align:right;font-weight:600;">
                                     Rp {{ number_format($transaction->subtotal, 0, ',', '.') }}
                                 </td>
                             </tr>
                             @if ($transaction->discount_amount > 0)
                                 <tr>
-                                    <td colspan="4" style="text-align:right;font-weight:600;color:var(--danger);">
+                                    <td colspan="6" style="text-align:right;font-weight:600;color:var(--danger);">
                                         Diskon {{ $transaction->discount_type === 'percent' ? "({$transaction->discount_value}%)" : '' }}:
                                     </td>
                                     <td style="text-align:right;font-weight:600;color:var(--danger);">
@@ -134,7 +150,7 @@
                             @endif
                             @if ($transaction->tax_amount > 0)
                                 <tr>
-                                    <td colspan="4" style="text-align:right;font-weight:600;">
+                                    <td colspan="6" style="text-align:right;font-weight:600;">
                                         Pajak ({{ $transaction->tax_percentage }}%):
                                     </td>
                                     <td style="text-align:right;font-weight:600;">
@@ -143,7 +159,7 @@
                                 </tr>
                             @endif
                             <tr style="font-size:1.15rem;border-top:2px solid var(--border);">
-                                <td colspan="4" style="text-align:right;font-weight:800;color:var(--primary);">
+                                <td colspan="6" style="text-align:right;font-weight:800;color:var(--primary);">
                                     Grand Total:
                                 </td>
                                 <td style="text-align:right;font-weight:800;color:var(--primary);">
@@ -151,14 +167,14 @@
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="4" style="text-align:right;">Uang Diterima:</td>
+                                <td colspan="6" style="text-align:right;">Uang Diterima:</td>
                                 <td style="text-align:right;">
                                     Rp {{ number_format($transaction->payment_amount, 0, ',', '.') }}
                                 </td>
                             </tr>
                             @if ($transaction->payment_method === 'cash')
                                 <tr>
-                                    <td colspan="4" style="text-align:right;font-weight:700;color:var(--success);">
+                                    <td colspan="6" style="text-align:right;font-weight:700;color:var(--success);">
                                         Kembalian:
                                     </td>
                                     <td style="text-align:right;font-weight:700;color:var(--success);">
@@ -166,6 +182,22 @@
                                     </td>
                                 </tr>
                             @endif
+                            <tr style="border-top:1px dashed var(--border);background:var(--bg-subtle);">
+                                <td colspan="6" style="text-align:right;font-weight:600;color:var(--text-muted);">
+                                    Total Modal Barang/Jasa Terjual (HPP):
+                                </td>
+                                <td style="text-align:right;font-weight:700;color:var(--text-main);">
+                                    Rp {{ number_format($transaction->total_cost, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                            <tr style="background:var(--bg-subtle);">
+                                <td colspan="6" style="text-align:right;font-weight:700;color:{{ $transaction->estimated_gross_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                    Estimasi Keuntungan Transaksi (Margin {{ $transaction->profit_margin_percentage }}%):
+                                </td>
+                                <td style="text-align:right;font-weight:800;font-size:1.05rem;color:{{ $transaction->estimated_gross_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                    {{ $transaction->estimated_gross_profit >= 0 ? '+' : '' }}Rp {{ number_format($transaction->estimated_gross_profit, 0, ',', '.') }}
+                                </td>
+                            </tr>
                         </tfoot>
                     </table>
                 </div>
