@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\CapitalExpense;
 use App\Models\Product;
 use App\Models\StockMovement;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,13 +20,15 @@ class InventoryService
         int $quantity,
         ?float $costPrice = null,
         ?string $referenceNumber = null,
-        ?string $notes = null
+        ?string $notes = null,
+        bool $recordCapitalExpense = false,
+        string $paymentMethod = 'cash'
     ): StockMovement {
         if ($quantity <= 0) {
             throw new \InvalidArgumentException('Jumlah stok masuk harus lebih dari 0.');
         }
 
-        return DB::transaction(function () use ($product, $quantity, $costPrice, $referenceNumber, $notes) {
+        return DB::transaction(function () use ($product, $quantity, $costPrice, $referenceNumber, $notes, $recordCapitalExpense, $paymentMethod) {
             // Lock product for update
             $lockedProduct = Product::lockForUpdate()->findOrFail($product->id);
             $beforeStock = $lockedProduct->stock;
@@ -38,17 +42,34 @@ class InventoryService
             $lockedProduct->stock = $afterStock;
             $lockedProduct->save();
 
-            return StockMovement::create([
+            $effectiveCostPrice = $costPrice !== null && $costPrice > 0 ? $costPrice : (float) $lockedProduct->cost_price;
+
+            $movement = StockMovement::create([
                 'product_id' => $lockedProduct->id,
                 'type' => 'in',
                 'quantity' => $quantity,
                 'before_stock' => $beforeStock,
                 'after_stock' => $afterStock,
-                'cost_price' => $costPrice ?? $lockedProduct->cost_price,
+                'cost_price' => $effectiveCostPrice,
                 'reference_number' => $referenceNumber,
                 'reference_type' => 'restock',
                 'notes' => $notes ?? 'Penerimaan stok masuk',
             ]);
+
+            if ($recordCapitalExpense && $effectiveCostPrice > 0) {
+                $totalCapital = round($effectiveCostPrice * $quantity, 2);
+                CapitalExpense::create([
+                    'expense_date' => Carbon::today('Asia/Jakarta')->format('Y-m-d'),
+                    'category' => 'kulakan',
+                    'title' => "Belanja Stok: {$lockedProduct->name} ({$quantity} {$lockedProduct->unit})",
+                    'amount' => $totalCapital,
+                    'payment_method' => $paymentMethod,
+                    'stock_movement_id' => $movement->id,
+                    'notes' => $notes ?: ($referenceNumber ? "Ref: {$referenceNumber}" : 'Otomatis dari stok masuk'),
+                ]);
+            }
+
+            return $movement;
         });
     }
 
