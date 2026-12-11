@@ -44,6 +44,7 @@
                             <th>Estimasi Durasi</th>
                             <th style="text-align:right;">Biaya Modal (HPP)</th>
                             <th style="text-align:right;">Tarif / Harga</th>
+                            <th style="text-align:right;">Untung / Layanan</th>
                             <th style="text-align:center;">Status</th>
                             <th style="text-align:right;">Aksi</th>
                         </tr>
@@ -69,6 +70,14 @@
                                 </td>
                                 <td style="text-align:right;font-weight:700;color:var(--primary);font-size:1.05rem;">
                                     Rp {{ number_format($srv->price, 0, ',', '.') }}
+                                </td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    <div style="font-weight:700;color:{{ $srv->profit_per_unit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                        {{ $srv->profit_per_unit >= 0 ? '+' : '' }}Rp {{ number_format($srv->profit_per_unit, 0, ',', '.') }}
+                                    </div>
+                                    <div style="font-size:0.72rem;color:var(--text-muted);">
+                                        Margin {{ $srv->margin_percentage }}%
+                                    </div>
                                 </td>
                                 <td style="text-align:center;">
                                     <span class="badge {{ $srv->is_active ? 'badge-success' : 'badge-secondary' }}">
