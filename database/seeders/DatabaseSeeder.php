@@ -19,8 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Initial Store Settings
         $defaultSettings = [
-            'store_name' => 'Pet Care & Shop',
-            'store_address' => 'Jl. Flamboyan No. 18, Jakarta',
+            'store_name' => 'Aurora Vetcare',
             'store_phone' => '0812-3456-7890',
             'store_email' => 'info@petcareshop.local',
             'receipt_footer' => "Terima kasih atas kunjungan Anda!\nKesehatan & kebahagiaan anabul adalah prioritas kami.",
@@ -29,6 +28,8 @@ class DatabaseSeeder extends Seeder
             'tax_percentage' => '0',
             'currency' => 'Rp',
             'timezone' => 'Asia/Jakarta',
+            'default_min_stock' => '5',
+            'initial_capital' => '0',
         ];
 
         foreach ($defaultSettings as $key => $value) {
