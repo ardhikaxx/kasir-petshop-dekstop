@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CapitalExpense;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Service;
@@ -177,6 +178,7 @@ class BackupService
             'products' => Product::withTrashed()->get()->toArray(),
             'services' => Service::withTrashed()->get()->toArray(),
             'stock_movements' => StockMovement::all()->toArray(),
+            'capital_expenses' => CapitalExpense::all()->toArray(),
             'transactions' => Transaction::all()->toArray(),
             'transaction_items' => TransactionItem::all()->toArray(),
         ];
@@ -244,6 +246,19 @@ class BackupService
                     $m->after_stock,
                     $m->reference_number ?? '-',
                     $m->notes ?? '-',
+                ]);
+            }
+        } elseif ($type === 'expenses') {
+            fputcsv($output, ['Tanggal', 'Kategori', 'Keterangan', 'Metode Bayar', 'Nominal Modal Keluar', 'Catatan']);
+            $expenses = CapitalExpense::orderByDesc('expense_date')->orderByDesc('id')->get();
+            foreach ($expenses as $e) {
+                fputcsv($output, [
+                    $e->expense_date->format('Y-m-d'),
+                    $e->category_label,
+                    $e->title,
+                    $e->payment_method_label,
+                    $e->amount,
+                    $e->notes ?? '-',
                 ]);
             }
         } else {
