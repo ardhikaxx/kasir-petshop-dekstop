@@ -8,11 +8,8 @@
         <div style="font-size: 14px; font-weight: bold; text-transform: uppercase;">
             {{ $receiptData['store_name'] }}
         </div>
-        @if (!empty($receiptData['store_address']))
-            <div style="font-size: 11px; margin-top: 2px;">{{ $receiptData['store_address'] }}</div>
-        @endif
         @if (!empty($receiptData['store_phone']))
-            <div style="font-size: 11px;">Telp: {{ $receiptData['store_phone'] }}</div>
+            <div style="font-size: 11px; margin-top: 2px;">Telp: {{ $receiptData['store_phone'] }}</div>
         @endif
     </div>
 
