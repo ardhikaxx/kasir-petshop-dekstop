@@ -73,10 +73,11 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1366,
     height: 768,
-    minWidth: 1280,
-    minHeight: 720,
-    title: 'Kasir Pet Shop Desktop - Offline POS',
-    backgroundColor: '#0f172a',
+    minWidth: 480,
+    minHeight: 560,
+    title: 'Aurora Vetcare Desktop - Kasir & Klinik',
+    icon: path.join(__dirname, '..', 'build', 'app.ico'),
+    backgroundColor: '#FAF5F0',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
