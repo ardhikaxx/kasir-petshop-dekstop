@@ -10,12 +10,18 @@
                 <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
                 <line x1="6" y1="20" x2="6" y2="14"/>
             </svg>
-            <span>Laporan Penjualan & Laba Kotor</span>
+            <span>Laporan Penjualan & Keuntungan</span>
         </h1>
-        <p class="page-subtitle">Analisis omset penjualan, estimasi laba kotor, dan distribusi metode pembayaran.</p>
+        <p class="page-subtitle">Analisis omset penjualan, modal barang terjual, modal keluar operasional, dan estimasi keuntungan bersih.</p>
     </div>
 
     <div class="page-actions">
+        <a href="{{ route('expenses.index', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-outline">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+            <span>Modal & Pengeluaran</span>
+        </a>
         <a href="{{ route('reports.bestsellers') }}" class="btn btn-outline">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -70,15 +76,47 @@
     </div>
 
     <div class="stat-card">
+        <div class="stat-icon info">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Total Modal Barang Terjual</div>
+            <div class="stat-value">Rp {{ number_format($report['total_cost'], 0, ',', '.') }}</div>
+            <div class="stat-desc">HPP barang & jasa terjual</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
         <div class="stat-icon success">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
             </svg>
         </div>
         <div class="stat-info">
-            <div class="stat-label">Estimasi Laba Kotor</div>
-            <div class="stat-value" style="color:var(--success);">Rp {{ number_format($report['estimated_gross_profit'], 0, ',', '.') }}</div>
-            <div class="stat-desc">Setelah dikurangi HPP</div>
+            <div class="stat-label">Estimasi Keuntungan Bersih</div>
+            <div class="stat-value" style="color:{{ $report['net_profit'] >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                Rp {{ number_format($report['net_profit'], 0, ',', '.') }}
+            </div>
+            <div class="stat-desc">
+                Laba kotor Rp {{ number_format($report['estimated_gross_profit'], 0, ',', '.') }} − Ops Rp {{ number_format($report['operational_expenses'], 0, ',', '.') }}
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Modal Keluar Periode Ini</div>
+            <div class="stat-value" style="color:var(--danger);">Rp {{ number_format($report['total_capital_spent'], 0, ',', '.') }}</div>
+            <div class="stat-desc">
+                Stok Rp {{ number_format($report['stock_capital_spent'], 0, ',', '.') }} · Ops Rp {{ number_format($report['operational_expenses'], 0, ',', '.') }}
+            </div>
         </div>
     </div>
 
@@ -89,28 +127,15 @@
             </svg>
         </div>
         <div class="stat-info">
-            <div class="stat-label">Total Diskon Diberikan</div>
-            <div class="stat-value" style="color:var(--warning);">Rp {{ number_format($report['total_discount'], 0, ',', '.') }}</div>
-            <div class="stat-desc">Potongan promo toko</div>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon info">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            </svg>
-        </div>
-        <div class="stat-info">
-            <div class="stat-label">Total Pajak Terkumpul</div>
-            <div class="stat-value">Rp {{ number_format($report['total_tax'], 0, ',', '.') }}</div>
-            <div class="stat-desc">Pajak penjualan (PPN)</div>
+            <div class="stat-label">Diskon & Pajak</div>
+            <div class="stat-value" style="font-size:1.15rem;">Diskon Rp {{ number_format($report['total_discount'], 0, ',', '.') }}</div>
+            <div class="stat-desc">Pajak terkumpul: Rp {{ number_format($report['total_tax'], 0, ',', '.') }}</div>
         </div>
     </div>
 </div>
 
 <!-- Payment Breakdown & Visualizer -->
-<div style="display:grid;grid-template-columns: 1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+<div class="grid-2-col" style="margin-bottom:1.25rem;">
     <!-- Payment Methods Breakdown -->
     <div class="card">
         <div class="card-header">
@@ -221,8 +246,9 @@
                             <th style="text-align:right;">Subtotal</th>
                             <th style="text-align:right;">Diskon</th>
                             <th style="text-align:right;">Pajak</th>
+                            <th style="text-align:right;">Total Modal</th>
                             <th style="text-align:right;">Grand Total</th>
-                            <th style="text-align:right;">Est. Laba Kotor</th>
+                            <th style="text-align:right;">Keuntungan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -245,12 +271,55 @@
                                 <td style="text-align:right;">
                                     {{ $tx->tax_amount > 0 ? 'Rp ' . number_format($tx->tax_amount, 0, ',', '.') : '-' }}
                                 </td>
+                                <td style="text-align:right;color:var(--text-muted);">
+                                    Rp {{ number_format($tx->total_cost, 0, ',', '.') }}
+                                </td>
                                 <td style="text-align:right;font-weight:700;color:var(--primary);">
                                     Rp {{ number_format($tx->grand_total, 0, ',', '.') }}
                                 </td>
-                                <td style="text-align:right;font-weight:600;color:var(--success);">
+                                <td style="text-align:right;font-weight:600;color:{{ $tx->estimated_gross_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
                                     Rp {{ number_format($tx->estimated_gross_profit, 0, ',', '.') }}
                                 </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>
+
+<!-- Capital Expenses In Period Table -->
+<div class="card" style="margin-top:1.25rem;">
+    <div class="card-header">
+        <h2 class="card-title">Rincian Modal Dikeluarkan Pada Periode Terpilih ({{ $report['capital_expenses']->count() }} Catatan)</h2>
+        <a href="{{ route('expenses.index', ['start_date' => $startDate, 'end_date' => $endDate]) }}" class="btn btn-outline btn-sm">Kelola / Tambah Modal</a>
+    </div>
+    <div class="card-body" style="padding:0;">
+        @if ($report['capital_expenses']->isEmpty())
+            <div style="text-align:center;padding:2rem 1rem;color:var(--text-muted);">
+                Belum ada catatan modal keluar pada rentang tanggal ini.
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th>Metode</th>
+                            <th style="text-align:right;">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($report['capital_expenses'] as $exp)
+                            <tr>
+                                <td style="font-size:0.85rem;color:var(--text-muted);">{{ $exp->expense_date->format('d/m/Y') }}</td>
+                                <td><span class="badge {{ $exp->category_badge['class'] }}">{{ $exp->category_badge['label'] }}</span></td>
+                                <td style="font-weight:600;">{{ $exp->title }}</td>
+                                <td>{{ $exp->payment_method_label }}</td>
+                                <td style="text-align:right;font-weight:700;color:var(--danger);">Rp {{ number_format($exp->amount, 0, ',', '.') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
