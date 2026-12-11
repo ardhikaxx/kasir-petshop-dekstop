@@ -15,8 +15,8 @@ namespace KasirPetShopUninstaller
             Application.SetCompatibleTextRenderingDefault(false);
 
             DialogResult confirm = MessageBox.Show(
-                "Apakah Anda yakin ingin menghapus aplikasi Kasir Pet Shop Desktop dari komputer ini?",
-                "Konfirmasi Uninstall - Kasir Pet Shop Desktop",
+                "Apakah Anda yakin ingin menghapus aplikasi Aurora Vetcare Desktop dari komputer ini?",
+                "Konfirmasi Uninstall - Aurora Vetcare Desktop",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question
             );
@@ -34,20 +34,26 @@ namespace KasirPetShopUninstaller
 
                 string installDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-                // 2. Remove Desktop Shortcut
+                // 2. Remove Desktop Shortcuts
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                string desktopShortcut = Path.Combine(desktop, "Kasir Pet Shop.lnk");
-                if (File.Exists(desktopShortcut))
+                foreach (string shortcutName in new[] { "Aurora Vetcare.lnk", "Kasir Pet Shop.lnk" })
                 {
-                    try { File.Delete(desktopShortcut); } catch { }
+                    string desktopShortcut = Path.Combine(desktop, shortcutName);
+                    if (File.Exists(desktopShortcut))
+                    {
+                        try { File.Delete(desktopShortcut); } catch { }
+                    }
                 }
 
-                // 3. Remove Start Menu Shortcut
+                // 3. Remove Start Menu Shortcuts
                 string startMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-                string startShortcut = Path.Combine(startMenu, "Kasir Pet Shop.lnk");
-                if (File.Exists(startShortcut))
+                foreach (string shortcutName in new[] { "Aurora Vetcare.lnk", "Kasir Pet Shop.lnk" })
                 {
-                    try { File.Delete(startShortcut); } catch { }
+                    string startShortcut = Path.Combine(startMenu, shortcutName);
+                    if (File.Exists(startShortcut))
+                    {
+                        try { File.Delete(startShortcut); } catch { }
+                    }
                 }
 
                 // 4. Remove Registry Uninstall Key
@@ -99,7 +105,7 @@ namespace KasirPetShopUninstaller
                 });
 
                 MessageBox.Show(
-                    "Kasir Pet Shop Desktop telah berhasil dihapus dari komputer Anda.",
+                    "Aurora Vetcare Desktop telah berhasil dihapus dari komputer Anda.",
                     "Uninstall Selesai",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
