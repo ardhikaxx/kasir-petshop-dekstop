@@ -30,7 +30,7 @@
 </div>
 
 <!-- Database Info & Export Formats -->
-<div style="display:grid;grid-template-columns: 1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+<div class="grid-2-col" style="margin-bottom:1.25rem;">
     <!-- Active Database Info -->
     <div class="card">
         <div class="card-header">
@@ -80,6 +80,12 @@
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                     </svg>
                     <span>Ekspor Riwayat Transaksi ke CSV (Excel)</span>
+                </a>
+                <a href="{{ route('backup.export-csv', ['type' => 'expenses']) }}" class="btn btn-outline" style="justify-content:flex-start;">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    </svg>
+                    <span>Ekspor Catatan Modal & Pengeluaran ke CSV (Excel)</span>
                 </a>
             </div>
         </div>
