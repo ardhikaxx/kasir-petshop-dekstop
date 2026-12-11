@@ -91,7 +91,9 @@
                             <th>Pelanggan & Hewan</th>
                             <th style="text-align:center;">Jumlah Item</th>
                             <th>Metode Bayar</th>
+                            <th style="text-align:right;">Total Modal</th>
                             <th style="text-align:right;">Grand Total</th>
+                            <th style="text-align:right;">Keuntungan</th>
                             <th style="text-align:center;">Status</th>
                             <th style="text-align:right;">Aksi</th>
                         </tr>
@@ -125,8 +127,20 @@
                                 <td>
                                     <span style="font-weight:500;">{{ $t->payment_method_label }}</span>
                                 </td>
+                                <td style="text-align:right;color:var(--text-muted);">
+                                    Rp {{ number_format($t->total_cost, 0, ',', '.') }}
+                                </td>
                                 <td style="text-align:right;font-weight:700;font-size:1rem;color:var(--primary);">
                                     Rp {{ number_format($t->grand_total, 0, ',', '.') }}
+                                </td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    @if ($t->status === 'cancelled')
+                                        <span style="color:var(--text-muted);text-decoration:line-through;">Rp {{ number_format($t->estimated_gross_profit, 0, ',', '.') }}</span>
+                                    @else
+                                        <span style="font-weight:700;color:{{ $t->estimated_gross_profit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                            {{ $t->estimated_gross_profit >= 0 ? '+' : '' }}Rp {{ number_format($t->estimated_gross_profit, 0, ',', '.') }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td style="text-align:center;">
                                     <span class="badge {{ $t->status_badge['class'] }}">
