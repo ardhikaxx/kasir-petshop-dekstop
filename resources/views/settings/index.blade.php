@@ -32,7 +32,7 @@
             <div class="form-group">
                 <label class="form-label required">Nama Toko</label>
                 <input type="text" name="store_name" class="form-control" 
-                       value="{{ old('store_name', $settings['store_name'] ?? 'Pet Care & Shop') }}" required>
+                       value="{{ old('store_name', $settings['store_name'] ?? 'Aurora Vetcare') }}" required>
             </div>
 
             <div class="form-row">
@@ -46,11 +46,6 @@
                     <input type="email" name="store_email" class="form-control" 
                            value="{{ old('store_email', $settings['store_email'] ?? '') }}" placeholder="petshop@local.pos">
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Alamat Lengkap Toko</label>
-                <textarea name="store_address" class="form-control" rows="2">{{ old('store_address', $settings['store_address'] ?? '') }}</textarea>
             </div>
 
             <!-- Struk & Printer Thermal -->
@@ -116,6 +111,27 @@
                     <input type="text" name="timezone" class="form-control" 
                            value="{{ old('timezone', $settings['timezone'] ?? 'Asia/Jakarta') }}" readonly>
                     <span class="form-text">Waktu Indonesia Barat (WIB).</span>
+                </div>
+            </div>
+
+            <!-- Pengaturan Dasar Operasional & Stok -->
+            <div style="font-size:0.95rem;font-weight:700;color:var(--primary);margin:1.5rem 0 0.85rem 0;border-bottom:1px solid var(--border-light);padding-bottom:0.4rem;">
+                Pengaturan Dasar Stok & Modal Usaha
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Batas Stok Menipis Default</label>
+                    <input type="number" name="default_min_stock" class="form-control"
+                           value="{{ old('default_min_stock', $settings['default_min_stock'] ?? 5) }}" min="0" max="10000">
+                    <span class="form-text">Nilai default batas stok menipis saat menambah produk baru.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Modal Awal Usaha / Referensi (Rp)</label>
+                    <input type="number" name="initial_capital" class="form-control"
+                           value="{{ old('initial_capital', $settings['initial_capital'] ?? 0) }}" min="0" step="1000">
+                    <span class="form-text">Catatan referensi modal awal keseluruhan toko.</span>
                 </div>
             </div>
 
