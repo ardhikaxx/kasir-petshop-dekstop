@@ -24,7 +24,6 @@ class SettingRequest extends FormRequest
     {
         return [
             'store_name' => ['required', 'string', 'max:150'],
-            'store_address' => ['nullable', 'string', 'max:300'],
             'store_phone' => ['nullable', 'string', 'max:50'],
             'store_email' => ['nullable', 'email', 'max:100'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
@@ -33,6 +32,8 @@ class SettingRequest extends FormRequest
             'tax_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'currency' => ['nullable', 'string', 'max:10'],
             'timezone' => ['nullable', 'string', 'max:50'],
+            'default_min_stock' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            'initial_capital' => ['nullable', 'numeric', 'min:0'],
             'store_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
         ];
     }
@@ -46,7 +47,6 @@ class SettingRequest extends FormRequest
     {
         return [
             'store_name' => 'Nama Toko Pet Shop',
-            'store_address' => 'Alamat Toko',
             'store_phone' => 'Nomor Telepon Toko',
             'store_email' => 'Email Toko',
             'receipt_footer' => 'Catatan Kaki Struk',
@@ -54,6 +54,8 @@ class SettingRequest extends FormRequest
             'tax_enabled' => 'Status Pajak',
             'tax_percentage' => 'Persentase Pajak',
             'currency' => 'Mata Uang',
+            'default_min_stock' => 'Batas Stok Menipis Default',
+            'initial_capital' => 'Modal Awal Usaha',
             'store_logo' => 'Logo Toko',
         ];
     }
