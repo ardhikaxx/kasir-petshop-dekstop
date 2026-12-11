@@ -102,6 +102,7 @@
                             <th style="text-align:center;">Perubahan Qty</th>
                             <th style="text-align:center;">Stok Sebelum</th>
                             <th style="text-align:center;">Stok Sesudah</th>
+                            <th style="text-align:right;">Nilai Modal</th>
                             <th>No. Referensi</th>
                             <th>Catatan</th>
                         </tr>
@@ -136,6 +137,15 @@
                                 <td style="text-align:center;font-weight:700;">
                                     {{ $m->after_stock }}
                                 </td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    @if ($m->cost_price > 0)
+                                        @php $movementTotalCost = abs($m->quantity) * (float) $m->cost_price; @endphp
+                                        <div style="font-weight:600;">Rp {{ number_format($movementTotalCost, 0, ',', '.') }}</div>
+                                        <div style="font-size:0.72rem;color:var(--text-muted);">@ Rp {{ number_format($m->cost_price, 0, ',', '.') }}</div>
+                                    @else
+                                        <span style="color:var(--text-muted);">-</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <span style="font-family:monospace;font-size:0.825rem;">{{ $m->reference_number ?: '-' }}</span>
                                 </td>
@@ -167,10 +177,10 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label class="form-label required">Pilih Produk</label>
-                    <select name="product_id" class="form-select" required>
+                    <select name="product_id" id="stock-in-product" class="form-select" required>
                         <option value="">-- Pilih Produk --</option>
                         @foreach ($products as $p)
-                            <option value="{{ $p->id }}" {{ request('product_id') == $p->id ? 'selected' : '' }}>
+                            <option value="{{ $p->id }}" data-cost="{{ (float) $p->cost_price }}" {{ request('product_id') == $p->id ? 'selected' : '' }}>
                                 {{ $p->name }} (Stok saat ini: {{ $p->stock }} {{ $p->unit }})
                             </option>
                         @endforeach
@@ -180,12 +190,36 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label required">Jumlah Masuk</label>
-                        <input type="number" name="quantity" class="form-control" placeholder="Contoh: 20" min="1" required>
+                        <input type="number" name="quantity" id="stock-in-qty" class="form-control" placeholder="Contoh: 20" min="1" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Harga Beli Baru / HPP (Rp)</label>
-                        <input type="number" name="cost_price" class="form-control" placeholder="Kosongkan jika tetap" min="0" step="100">
+                        <label class="form-label">Modal / Harga Beli per Pcs (Rp)</label>
+                        <input type="number" name="cost_price" id="stock-in-cost" class="form-control" placeholder="Kosongkan jika tetap" min="0" step="100">
                     </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Atau Total Modal Dikeluarkan (Rp)</label>
+                        <input type="number" name="total_capital" id="stock-in-total-capital" class="form-control" placeholder="Otomatis hitung HPP/pcs" min="0" step="500">
+                        <span class="form-text">Isi salah satu: Modal/Pcs atau Total Modal Belanja.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sumber Dana Modal</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="cash">Tunai (Cash)</option>
+                            <option value="transfer">Transfer Bank</option>
+                            <option value="qris">QRIS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:0.65rem 0.85rem;margin-bottom:0.85rem;">
+                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                        <input type="hidden" name="record_capital_expense" value="0">
+                        <input type="checkbox" name="record_capital_expense" value="1" checked>
+                        <span style="font-weight:600;font-size:0.85rem;">Catat ke Riwayat Modal yang Dikeluarkan (Belanja Stok)</span>
+                    </label>
                 </div>
 
                 <div class="form-group">
@@ -258,3 +292,44 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const prodSelect = document.getElementById('stock-in-product');
+        const qtyInput = document.getElementById('stock-in-qty');
+        const costInput = document.getElementById('stock-in-cost');
+        const totalCapInput = document.getElementById('stock-in-total-capital');
+
+        if (!prodSelect || !qtyInput || !costInput || !totalCapInput) return;
+
+        function syncTotalFromUnit() {
+            const qty = Number(qtyInput.value) || 0;
+            const cost = Number(costInput.value) || 0;
+            if (qty > 0 && cost > 0) {
+                totalCapInput.value = Math.round(qty * cost);
+            }
+        }
+
+        prodSelect.addEventListener('change', () => {
+            const opt = prodSelect.options[prodSelect.selectedIndex];
+            const defaultCost = Number(opt?.dataset?.cost || 0);
+            if (defaultCost > 0 && !costInput.value) {
+                costInput.value = defaultCost;
+            }
+            syncTotalFromUnit();
+        });
+
+        qtyInput.addEventListener('input', syncTotalFromUnit);
+        costInput.addEventListener('input', syncTotalFromUnit);
+
+        totalCapInput.addEventListener('input', () => {
+            const qty = Number(qtyInput.value) || 0;
+            const total = Number(totalCapInput.value) || 0;
+            if (qty > 0 && total > 0) {
+                costInput.value = Math.round(total / qty);
+            }
+        });
+    });
+</script>
+@endpush
