@@ -69,4 +69,28 @@ class TransactionItem extends Model
     {
         return $this->belongsTo(Service::class);
     }
+
+    /**
+     * Profit per unit (pcs / service) at the time of transaction.
+     */
+    public function getUnitProfitAttribute(): float
+    {
+        return round((float) $this->unit_price - (float) $this->cost_price, 2);
+    }
+
+    /**
+     * Total modal (HPP) for this line item.
+     */
+    public function getTotalCostAttribute(): float
+    {
+        return round((float) $this->cost_price * (int) $this->quantity, 2);
+    }
+
+    /**
+     * Total profit for this line item.
+     */
+    public function getTotalProfitAttribute(): float
+    {
+        return round((float) $this->subtotal - $this->total_cost, 2);
+    }
 }
