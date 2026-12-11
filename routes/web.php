@@ -3,6 +3,7 @@
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
@@ -76,6 +77,14 @@ Route::prefix('transactions')->name('transactions.')->group(function () {
 Route::prefix('reports')->name('reports.')->group(function () {
     Route::get('/', [ReportController::class, 'index'])->name('index');
     Route::get('/bestsellers', [ReportController::class, 'bestSellers'])->name('bestsellers');
+});
+
+// Capital & Expenses Routes
+Route::prefix('expenses')->name('expenses.')->group(function () {
+    Route::get('/', [ExpenseController::class, 'index'])->name('index');
+    Route::post('/', [ExpenseController::class, 'store'])->name('store');
+    Route::put('/{expense}', [ExpenseController::class, 'update'])->name('update');
+    Route::delete('/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
 });
 
 // Store Settings Routes
