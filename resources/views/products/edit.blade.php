@@ -99,16 +99,32 @@
             <div class="form-row">
                 <!-- Cost Price / HPP -->
                 <div class="form-group">
-                    <label class="form-label required">Harga Beli / HPP (Rp)</label>
-                    <input type="number" name="cost_price" class="form-control" 
+                    <label class="form-label required">Modal / Harga Beli per Pcs (HPP) (Rp)</label>
+                    <input type="number" name="cost_price" id="product-cost-price" class="form-control" 
                            value="{{ old('cost_price', $product->cost_price) }}" min="0" step="100" required>
                 </div>
 
                 <!-- Selling Price -->
                 <div class="form-group">
-                    <label class="form-label required">Harga Jual (Rp)</label>
-                    <input type="number" name="selling_price" class="form-control" 
+                    <label class="form-label required">Harga Jual per Pcs (Rp)</label>
+                    <input type="number" name="selling_price" id="product-selling-price" class="form-control" 
                            value="{{ old('selling_price', $product->selling_price) }}" min="0" step="100" required>
+                </div>
+            </div>
+
+            <!-- Live Profit per Pcs Preview -->
+            <div class="grid-3-col" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:0.85rem 1rem;margin-bottom:1rem;">
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Keuntungan per Pcs</div>
+                    <div id="preview-profit-unit" style="font-size:1.1rem;font-weight:800;color:var(--success);">Rp 0</div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Margin Keuntungan</div>
+                    <div id="preview-margin-pct" style="font-size:1.1rem;font-weight:800;color:var(--text-main);">0%</div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Nilai Modal Stok Saat Ini</div>
+                    <div id="preview-total-capital" style="font-size:1.1rem;font-weight:800;color:var(--primary-dark);">Rp 0</div>
                 </div>
             </div>
 
@@ -116,7 +132,7 @@
                 <!-- Current Stock -->
                 <div class="form-group">
                     <label class="form-label">Stok Fisik Saat Ini</label>
-                    <input type="number" name="stock" class="form-control" 
+                    <input type="number" name="stock" id="product-stock-input" class="form-control" 
                            value="{{ old('stock', $product->stock) }}" min="0">
                     <span class="form-text">Perubahan angka stok di sini akan otomatis dicatat sebagai koreksi stok.</span>
                 </div>
@@ -152,3 +168,32 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const costInput = document.getElementById('product-cost-price');
+        const sellInput = document.getElementById('product-selling-price');
+        const stockInput = document.getElementById('product-stock-input');
+        const profitEl = document.getElementById('preview-profit-unit');
+        const marginEl = document.getElementById('preview-margin-pct');
+        const capitalEl = document.getElementById('preview-total-capital');
+
+        function updatePreview() {
+            const cost = Number(costInput.value) || 0;
+            const sell = Number(sellInput.value) || 0;
+            const stock = Math.max(0, Number(stockInput.value) || 0);
+            const profit = sell - cost;
+            const margin = sell > 0 ? ((profit / sell) * 100).toFixed(1) : '0.0';
+
+            profitEl.textContent = (profit < 0 ? '-' : '') + PetShop.formatRupiah(Math.abs(profit));
+            profitEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+            marginEl.textContent = margin + '%';
+            capitalEl.textContent = PetShop.formatRupiah(cost * stock);
+        }
+
+        [costInput, sellInput, stockInput].forEach(el => el.addEventListener('input', updatePreview));
+        updatePreview();
+    });
+</script>
+@endpush
