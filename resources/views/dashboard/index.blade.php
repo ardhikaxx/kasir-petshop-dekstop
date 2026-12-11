@@ -18,6 +18,12 @@
     </div>
 
     <div class="page-actions">
+        <button type="button" class="btn btn-outline btn-lg" onclick="PetShop.openModal('modal-quick-expense')">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+            <span>+ Input Modal Keluar</span>
+        </button>
         <a href="{{ route('pos.index') }}" class="btn btn-primary btn-lg">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -28,7 +34,7 @@
     </div>
 </div>
 
-<!-- Primary Stats Grid -->
+<!-- Primary Stats Grid: Laporan Ringkas Hari Ini -->
 <div class="stats-grid">
     <!-- Today Revenue -->
     <div class="stat-card">
@@ -38,13 +44,27 @@
             </svg>
         </div>
         <div class="stat-info">
-            <div class="stat-label">Pendapatan Hari Ini</div>
+            <div class="stat-label">Omzet Hari Ini</div>
             <div class="stat-value">Rp {{ number_format($summary['today_revenue'], 0, ',', '.') }}</div>
-            <div class="stat-desc">{{ $summary['today_transactions_count'] }} transaksi tercatat</div>
+            <div class="stat-desc">{{ $summary['today_transactions_count'] }} transaksi selesai</div>
         </div>
     </div>
 
-    <!-- Estimated Gross Profit -->
+    <!-- Today Total Cost (COGS) -->
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Total Modal Barang Terjual</div>
+            <div class="stat-value">Rp {{ number_format($summary['today_total_cost'], 0, ',', '.') }}</div>
+            <div class="stat-desc">HPP produk & jasa hari ini</div>
+        </div>
+    </div>
+
+    <!-- Estimated Net Profit -->
     <div class="stat-card">
         <div class="stat-icon success">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -52,9 +72,47 @@
             </svg>
         </div>
         <div class="stat-info">
-            <div class="stat-label">Est. Laba Kotor Hari Ini</div>
-            <div class="stat-value" style="color:var(--success);">Rp {{ number_format($summary['today_gross_profit'], 0, ',', '.') }}</div>
-            <div class="stat-desc">Berdasarkan HPP barang & jasa</div>
+            <div class="stat-label">Est. Keuntungan Bersih Hari Ini</div>
+            <div class="stat-value" style="color:{{ $summary['today_net_profit'] >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                Rp {{ number_format($summary['today_net_profit'], 0, ',', '.') }}
+            </div>
+            <div class="stat-desc">
+                Laba kotor Rp {{ number_format($summary['today_gross_profit'], 0, ',', '.') }} − Ops Rp {{ number_format($summary['today_operational_expenses'], 0, ',', '.') }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Today Transactions Count -->
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Jumlah Transaksi Hari Ini</div>
+            <div class="stat-value">{{ $summary['today_transactions_count'] }} Transaksi</div>
+            <div class="stat-desc">
+                {{ $summary['in_stock_count'] }} produk siap · {{ $summary['service_count'] }} jasa aktif
+            </div>
+        </div>
+    </div>
+
+    <!-- Today Capital Spent -->
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Modal Dikeluarkan Hari Ini</div>
+            <div class="stat-value" style="color:var(--danger);">Rp {{ number_format($summary['today_capital_spent'], 0, ',', '.') }}</div>
+            <div class="stat-desc">
+                Stok Rp {{ number_format($summary['today_stock_capital'], 0, ',', '.') }} · Ops Rp {{ number_format($summary['today_operational_expenses'], 0, ',', '.') }}
+                (<a href="{{ route('expenses.index') }}">Kelola</a>)
+            </div>
         </div>
     </div>
 
@@ -67,9 +125,9 @@
             </svg>
         </div>
         <div class="stat-info">
-            <div class="stat-label">Peringatan Stok</div>
+            <div class="stat-label">Peringatan Stok Menipis</div>
             <div class="stat-value" style="color:{{ $summary['low_stock_count'] > 0 ? 'var(--warning)' : 'inherit' }};">
-                {{ $summary['low_stock_count'] + $summary['out_of_stock_count'] }}
+                {{ $summary['low_stock_count'] + $summary['out_of_stock_count'] }} Item
             </div>
             <div class="stat-desc">
                 <span class="badge badge-warning" style="font-size:10px;">{{ $summary['low_stock_count'] }} Menipis</span>
@@ -77,24 +135,10 @@
             </div>
         </div>
     </div>
-
-    <!-- Inventory Overview -->
-    <div class="stat-card">
-        <div class="stat-icon info">
-            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            </svg>
-        </div>
-        <div class="stat-info">
-            <div class="stat-label">Total Katalog</div>
-            <div class="stat-value">{{ $summary['in_stock_count'] }} Produk</div>
-            <div class="stat-desc">{{ $summary['service_count'] }} Layanan Jasa aktif</div>
-        </div>
-    </div>
 </div>
 
 <!-- Secondary Section: Payment Breakdown & Low Stock Alert Table -->
-<div style="display:grid;grid-template-columns: 340px 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+<div class="grid-sidebar-main" style="margin-bottom:1.25rem;">
     <!-- Payment Method Breakdown Card -->
     <div class="card">
         <div class="card-header">
@@ -212,7 +256,7 @@
 </div>
 
 <!-- Third Section: Recent Transactions & Top Selling Items This Week -->
-<div style="display:grid;grid-template-columns: 1fr 1fr;gap:1.25rem;">
+<div class="grid-2-col">
     <!-- Recent Transactions -->
     <div class="card">
         <div class="card-header">
@@ -311,6 +355,62 @@
                 </div>
             @endif
         </div>
+    </div>
+</div>
+
+<!-- MODAL: Quick Capital / Expense Entry -->
+<div class="modal-backdrop" id="modal-quick-expense">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('expenses.store') }}">
+            @csrf
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Modal yang Dikeluarkan</h3>
+                <button type="button" class="modal-close" data-dismiss="modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required">Tanggal</label>
+                        <input type="date" name="expense_date" class="form-control" value="{{ \Carbon\Carbon::today('Asia/Jakarta')->format('Y-m-d') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Kategori Modal / Biaya</label>
+                        <select name="category" class="form-select" required>
+                            <option value="operasional">Biaya Operasional (Listrik, Gaji, Kemasan)</option>
+                            <option value="kulakan">Modal Belanja Stok (Kulakan)</option>
+                            <option value="modal_awal">Modal Awal / Investasi Alat</option>
+                            <option value="lainnya">Pengeluaran Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label required">Keterangan Modal</label>
+                    <input type="text" name="title" class="form-control" placeholder="Contoh: Beli plastik kemasan, Listrik, Kulakan pakan" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required">Nominal Dikeluarkan (Rp)</label>
+                        <input type="number" name="amount" class="form-control" min="1" step="500" placeholder="Contoh: 50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label required">Metode</label>
+                        <select name="payment_method" class="form-select" required>
+                            <option value="cash">Tunai (Cash)</option>
+                            <option value="transfer">Transfer Bank</option>
+                            <option value="qris">QRIS</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Catatan</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Opsional..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Modal Keluar</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection
