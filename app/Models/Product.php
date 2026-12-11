@@ -166,4 +166,33 @@ class Product extends Model
 
         return ['label' => 'Tersedia', 'class' => 'badge-success'];
     }
+
+    /**
+     * Estimated profit per unit (selling price minus cost price).
+     */
+    public function getProfitPerUnitAttribute(): float
+    {
+        return round((float) $this->selling_price - (float) $this->cost_price, 2);
+    }
+
+    /**
+     * Profit margin percentage relative to selling price.
+     */
+    public function getMarginPercentageAttribute(): float
+    {
+        $selling = (float) $this->selling_price;
+        if ($selling <= 0) {
+            return 0.0;
+        }
+
+        return round(($this->profit_per_unit / $selling) * 100, 1);
+    }
+
+    /**
+     * Total capital tied up in current stock.
+     */
+    public function getTotalStockCapitalAttribute(): float
+    {
+        return round((float) $this->cost_price * max(0, (int) $this->stock), 2);
+    }
 }
