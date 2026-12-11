@@ -99,18 +99,34 @@
             <div class="form-row">
                 <!-- Cost Price / HPP -->
                 <div class="form-group">
-                    <label class="form-label required">Harga Beli / HPP (Rp)</label>
-                    <input type="number" name="cost_price" class="form-control" 
+                    <label class="form-label required">Modal / Harga Beli per Pcs (HPP) (Rp)</label>
+                    <input type="number" name="cost_price" id="product-cost-price" class="form-control" 
                            value="{{ old('cost_price', 0) }}" min="0" step="100" required>
-                    <span class="form-text">Digunakan untuk menghitung estimasi laba kotor.</span>
+                    <span class="form-text">Modal pokok per 1 satuan/pcs produk.</span>
                 </div>
 
                 <!-- Selling Price -->
                 <div class="form-group">
-                    <label class="form-label required">Harga Jual (Rp)</label>
-                    <input type="number" name="selling_price" class="form-control" 
+                    <label class="form-label required">Harga Jual per Pcs (Rp)</label>
+                    <input type="number" name="selling_price" id="product-selling-price" class="form-control" 
                            value="{{ old('selling_price', 0) }}" min="0" step="100" required>
                     <span class="form-text">Tarif harga jual ke pelanggan di kasir.</span>
+                </div>
+            </div>
+
+            <!-- Live Profit per Pcs Preview -->
+            <div class="grid-3-col" style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:0.85rem 1rem;margin-bottom:1rem;">
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Keuntungan per Pcs</div>
+                    <div id="preview-profit-unit" style="font-size:1.1rem;font-weight:800;color:var(--success);">Rp 0</div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Margin Keuntungan</div>
+                    <div id="preview-margin-pct" style="font-size:1.1rem;font-weight:800;color:var(--text-main);">0%</div>
+                </div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Total Modal Stok Awal</div>
+                    <div id="preview-total-capital" style="font-size:1.1rem;font-weight:800;color:var(--primary-dark);">Rp 0</div>
                 </div>
             </div>
 
@@ -118,17 +134,42 @@
                 <!-- Initial Stock -->
                 <div class="form-group">
                     <label class="form-label">Stok Awal</label>
-                    <input type="number" name="stock" class="form-control" 
+                    <input type="number" name="stock" id="product-stock-input" class="form-control" 
                            value="{{ old('stock', 0) }}" min="0">
                     <span class="form-text">Jumlah stok fisik saat pertama kali didaftarkan.</span>
+                </div>
+
+                <!-- Helper: Total Modal Stok Awal -->
+                <div class="form-group">
+                    <label class="form-label">Hitung Cepat dari Total Modal Awal (Opsional)</label>
+                    <input type="number" id="product-total-capital-helper" class="form-control" 
+                           placeholder="Isi total belanja stok awal (Rp)" min="0" step="500">
+                    <span class="form-text">Otomatis membagi total modal dengan stok awal menjadi HPP/pcs.</span>
                 </div>
 
                 <!-- Minimum Stock Alert -->
                 <div class="form-group">
                     <label class="form-label required">Batas Stok Minimum</label>
                     <input type="number" name="min_stock" class="form-control" 
-                           value="{{ old('min_stock', 5) }}" min="0" required>
-                    <span class="form-text">Status akan berubah menjadi "Menipis" jika stok mencapai angka ini.</span>
+                           value="{{ old('min_stock', $defaultMinStock ?? 5) }}" min="0" required>
+                    <span class="form-text">Status "Menipis" jika stok mencapai angka ini.</span>
+                </div>
+            </div>
+
+            <!-- Record initial stock capital as CapitalExpense -->
+            <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:0.75rem 1rem;margin-bottom:1rem;">
+                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                    <input type="hidden" name="record_capital_expense" value="0">
+                    <input type="checkbox" name="record_capital_expense" value="1" {{ old('record_capital_expense') == '1' ? 'checked' : '' }}>
+                    <span style="font-weight:600;font-size:0.9rem;">Catat total modal stok awal ke Riwayat Modal yang Dikeluarkan (Belanja Stok)</span>
+                </label>
+                <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.75rem;font-size:0.82rem;color:var(--text-muted);">
+                    <span>Sumber dana modal:</span>
+                    <select name="initial_payment_method" class="form-select" style="width:auto;padding:0.25rem 0.5rem;font-size:0.82rem;">
+                        <option value="cash">Tunai (Cash)</option>
+                        <option value="transfer">Transfer Bank</option>
+                        <option value="qris">QRIS</option>
+                    </select>
                 </div>
             </div>
 
@@ -156,3 +197,43 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const costInput = document.getElementById('product-cost-price');
+        const sellInput = document.getElementById('product-selling-price');
+        const stockInput = document.getElementById('product-stock-input');
+        const totalHelperInput = document.getElementById('product-total-capital-helper');
+        const profitEl = document.getElementById('preview-profit-unit');
+        const marginEl = document.getElementById('preview-margin-pct');
+        const capitalEl = document.getElementById('preview-total-capital');
+
+        function updatePreview() {
+            const cost = Number(costInput.value) || 0;
+            const sell = Number(sellInput.value) || 0;
+            const stock = Math.max(0, Number(stockInput.value) || 0);
+            const profit = sell - cost;
+            const margin = sell > 0 ? ((profit / sell) * 100).toFixed(1) : '0.0';
+            const totalCap = cost * stock;
+
+            profitEl.textContent = (profit < 0 ? '-' : '') + PetShop.formatRupiah(Math.abs(profit));
+            profitEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+            marginEl.textContent = margin + '%';
+            capitalEl.textContent = PetShop.formatRupiah(totalCap);
+        }
+
+        totalHelperInput.addEventListener('input', () => {
+            const total = Number(totalHelperInput.value) || 0;
+            const stock = Math.max(0, Number(stockInput.value) || 0);
+            if (stock > 0 && total > 0) {
+                costInput.value = Math.round(total / stock);
+                updatePreview();
+            }
+        });
+
+        [costInput, sellInput, stockInput].forEach(el => el.addEventListener('input', updatePreview));
+        updatePreview();
+    });
+</script>
+@endpush
