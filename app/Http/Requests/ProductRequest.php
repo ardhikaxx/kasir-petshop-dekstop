@@ -38,6 +38,8 @@ class ProductRequest extends FormRequest
             'min_stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['boolean'],
+            'record_capital_expense' => ['nullable', 'boolean'],
+            'initial_payment_method' => ['nullable', 'in:cash,transfer,qris'],
         ];
     }
 
