@@ -55,12 +55,17 @@
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label required">Tarif / Harga Jual (Rp)</label>
-                    <input type="number" name="price" class="form-control" value="{{ old('price', $service->price) }}" min="0" step="500" required>
+                    <input type="number" name="price" id="service-price-input" class="form-control" value="{{ old('price', $service->price) }}" min="0" step="500" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Estimasi Biaya Dasar / HPP (Rp)</label>
-                    <input type="number" name="cost_price" class="form-control" value="{{ old('cost_price', $service->cost_price) }}" min="0" step="500">
+                    <label class="form-label">Modal Dasar / HPP per Layanan (Rp)</label>
+                    <input type="number" name="cost_price" id="service-cost-input" class="form-control" value="{{ old('cost_price', $service->cost_price) }}" min="0" step="500">
                 </div>
+            </div>
+
+            <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:0.75rem 1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;color:var(--text-muted);">Estimasi Keuntungan per Layanan:</span>
+                <span id="service-profit-preview" style="font-size:1.05rem;font-weight:800;color:var(--success);">Rp 0</span>
             </div>
 
             <div class="form-group">
@@ -90,3 +95,24 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const priceEl = document.getElementById('service-price-input');
+        const costEl = document.getElementById('service-cost-input');
+        const outEl = document.getElementById('service-profit-preview');
+        function calc() {
+            const p = Number(priceEl.value) || 0;
+            const c = Number(costEl.value) || 0;
+            const profit = p - c;
+            const margin = p > 0 ? ((profit / p) * 100).toFixed(1) : '0.0';
+            outEl.textContent = (profit < 0 ? '-' : '') + PetShop.formatRupiah(Math.abs(profit)) + ` (${margin}%)`;
+            outEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+        }
+        priceEl.addEventListener('input', calc);
+        costEl.addEventListener('input', calc);
+        calc();
+    });
+</script>
+@endpush
