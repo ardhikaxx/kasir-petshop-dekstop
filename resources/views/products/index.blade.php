@@ -89,8 +89,9 @@
                             <th>Nama Produk</th>
                             <th>Kategori</th>
                             <th>Satuan / Jenis</th>
-                            <th style="text-align:right;">Harga Beli (HPP)</th>
+                            <th style="text-align:right;">Modal / Pcs (HPP)</th>
                             <th style="text-align:right;">Harga Jual</th>
+                            <th style="text-align:right;">Untung / Pcs</th>
                             <th style="text-align:center;">Stok / Min</th>
                             <th style="text-align:center;">Status</th>
                             <th style="text-align:right;">Aksi</th>
@@ -125,6 +126,14 @@
                                 </td>
                                 <td style="text-align:right;font-weight:700;color:var(--primary);">
                                     Rp {{ number_format($p->selling_price, 0, ',', '.') }}
+                                </td>
+                                <td style="text-align:right;white-space:nowrap;">
+                                    <div style="font-weight:700;color:{{ $p->profit_per_unit >= 0 ? 'var(--success)' : 'var(--danger)' }};">
+                                        {{ $p->profit_per_unit >= 0 ? '+' : '' }}Rp {{ number_format($p->profit_per_unit, 0, ',', '.') }}
+                                    </div>
+                                    <div style="font-size:0.72rem;color:var(--text-muted);">
+                                        Margin {{ $p->margin_percentage }}%
+                                    </div>
                                 </td>
                                 <td style="text-align:center;">
                                     <span style="font-weight:700;font-size:1rem;color:{{ $p->stock <= 0 ? 'var(--danger)' : ($p->stock <= $p->min_stock ? 'var(--warning)' : 'inherit') }};">
