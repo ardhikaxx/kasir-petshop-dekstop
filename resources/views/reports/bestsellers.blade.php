@@ -31,18 +31,18 @@
                class="btn {{ $period === 'month' ? 'btn-primary' : 'btn-outline' }} btn-sm">Bulan Ini</a>
         </div>
 
-        <form method="GET" action="{{ route('reports.bestsellers') }}" style="display:flex;gap:0.5rem;align-items:center;">
+        <form method="GET" action="{{ route('reports.bestsellers') }}" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
             <input type="hidden" name="period" value="custom">
-            <input type="date" name="start_date" value="{{ $start }}" class="form-control" style="width:150px;">
+            <input type="date" name="start_date" value="{{ $start }}" class="form-control" style="flex:1 1 140px;width:auto;">
             <span>s/d</span>
-            <input type="date" name="end_date" value="{{ $end }}" class="form-control" style="width:150px;">
+            <input type="date" name="end_date" value="{{ $end }}" class="form-control" style="flex:1 1 140px;width:auto;">
             <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
         </form>
     </div>
 </div>
 
 <!-- Two Columns: Top Products vs Top Services -->
-<div style="display:grid;grid-template-columns: 1fr 1fr;gap:1.25rem;">
+<div class="grid-2-col">
     <!-- Top Products -->
     <div class="card">
         <div class="card-header" style="background:var(--primary-subtle);">
