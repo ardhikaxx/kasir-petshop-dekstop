@@ -113,7 +113,7 @@
 
         <!-- Action Buttons -->
         <div class="pos-cart-actions">
-            <div style="display:flex;gap:0.5rem;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline" style="flex:1;" onclick="PosEngine.openDiscountModal()">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
@@ -217,7 +217,7 @@
             <!-- Payment Method Selection -->
             <div class="form-group">
                 <label class="form-label">Pilih Metode Pembayaran</label>
-                <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.5rem;">
+                <div class="grid-3-col-payment">
                     <label style="border:1px solid var(--border);border-radius:var(--radius-md);padding:0.75rem 0.5rem;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0.25rem;">
                         <input type="radio" name="payment_method_radio" value="cash" id="pay-method-cash" checked>
                         <span style="font-weight:600;margin-top:0.25rem;">Tunai</span>
@@ -307,7 +307,7 @@
                     <span>Salin Teks Struk</span>
                 </button>
             </div>
-            <div style="display:flex;gap:0.5rem;">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline" data-dismiss="modal">Tutup</button>
                 <button type="button" class="btn btn-primary" onclick="PosEngine.printReceipt()">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
