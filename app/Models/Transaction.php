@@ -102,7 +102,20 @@ class Transaction extends Model
         // Revenue before tax = grand_total - tax_amount
         $revenueBeforeTax = (float) $this->grand_total - (float) $this->tax_amount;
 
-        return max(0, $revenueBeforeTax - (float) $this->total_cost);
+        return round($revenueBeforeTax - (float) $this->total_cost, 2);
+    }
+
+    /**
+     * Profit margin percentage relative to pre-tax revenue.
+     */
+    public function getProfitMarginPercentageAttribute(): float
+    {
+        $revenueBeforeTax = (float) $this->grand_total - (float) $this->tax_amount;
+        if ($revenueBeforeTax <= 0) {
+            return 0.0;
+        }
+
+        return round(($this->estimated_gross_profit / $revenueBeforeTax) * 100, 1);
     }
 
     /**
