@@ -36,6 +36,7 @@ test('all desktop web endpoints render successfully without authentication', fun
     '/products/create',
     '/categories',
     '/inventory',
+    '/expenses',
     '/services',
     '/services/create',
     '/transactions',
