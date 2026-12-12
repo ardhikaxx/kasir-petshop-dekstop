@@ -306,6 +306,12 @@ a:hover {
   gap: 1.25rem;
 }
 
+.grid-payment-chart {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.6fr);
+  gap: 1.25rem;
+}
+
 .grid-3-col {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1324,29 +1330,217 @@ a:hover {
 }
 
 /* Print Media Query */
+@page {
+  margin: 4mm;
+}
+
+#print-only-root {
+  display: none;
+}
+
 @media print {
-  body * {
-    visibility: hidden;
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
   }
-  .app-topbar, .app-sidebar, .mobile-topbar, .sidebar-backdrop, .page-header, .btn, .modal-footer, #toast-container, .no-print {
+
+  body.printing-receipt > *:not(#print-only-root) {
     display: none !important;
   }
-  .app-content-wrapper {
-    margin-left: 0 !important;
+
+  body.printing-receipt #print-only-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
-  .printable-area, .printable-area * {
-    visibility: visible;
-  }
-  .printable-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
+
+  body.printing-receipt #print-only-root .printable-area {
+    position: static !important;
+    margin: 0 !important;
+    padding: 4px !important;
     border: none !important;
-    background: transparent !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
+
+  body:not(.printing-receipt) .app-topbar,
+  body:not(.printing-receipt) .app-sidebar,
+  body:not(.printing-receipt) .mobile-topbar,
+  body:not(.printing-receipt) .sidebar-backdrop,
+  body:not(.printing-receipt) .page-header,
+  body:not(.printing-receipt) .btn,
+  body:not(.printing-receipt) .modal-header,
+  body:not(.printing-receipt) .modal-footer,
+  body:not(.printing-receipt) #toast-container,
+  body:not(.printing-receipt) .no-print {
+    display: none !important;
+  }
+
+  body:not(.printing-receipt) .app-container,
+  body:not(.printing-receipt) .app-content-wrapper,
+  body:not(.printing-receipt) .app-content {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:not(.printing-receipt) .modal-backdrop,
+  body:not(.printing-receipt) .modal-dialog,
+  body:not(.printing-receipt) .modal-body,
+  body:not(.printing-receipt) #receipt-modal-content,
+  body:not(.printing-receipt) #tx-receipt-modal-content {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+
+/* Daily Sales Chart Card */
+.chart-segmented {
+  display: inline-flex;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  gap: 2px;
+}
+
+.chart-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chart-seg-btn:hover {
+  color: var(--text-main);
+}
+
+.chart-seg-btn.active {
+  background-color: var(--bg-surface);
+  color: var(--primary-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+.chart-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.chart-legend-dash {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed var(--accent);
+  flex-shrink: 0;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 230px;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  background: #382620;
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  box-shadow: var(--shadow-lg);
+  min-width: 175px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.chart-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chart-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.chart-summary-item {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 0.75rem;
+}
+
+.chart-summary-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.chart-summary-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 0.15rem;
+}
+
+.payment-progress-track {
+  width: 100%;
+  height: 6px;
+  background-color: var(--border-light);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.payment-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.25s ease;
 }
 
 /* =========================================================
@@ -1354,7 +1548,14 @@ a:hover {
    ========================================================= */
 @media (max-width: 1120px) {
   .grid-sidebar-main,
-  .grid-main-aside {
+  .grid-main-aside,
+  .grid-payment-chart {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart-summary-strip {
     grid-template-columns: 1fr;
   }
 }
