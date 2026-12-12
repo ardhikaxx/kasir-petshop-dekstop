@@ -69,7 +69,9 @@ Route::prefix('transactions')->name('transactions.')->group(function () {
     Route::get('/', [TransactionController::class, 'index'])->name('index');
     Route::get('/{transaction}', [TransactionController::class, 'show'])->name('show');
     Route::get('/{transaction}/receipt', [TransactionController::class, 'receipt'])->name('receipt');
+    Route::get('/{transaction}/receipt/pdf', [TransactionController::class, 'downloadPdf'])->name('receipt.pdf');
     Route::get('/{transaction}/raw-text', [TransactionController::class, 'rawText'])->name('raw-text');
+    Route::post('/{transaction}/print-thermal', [TransactionController::class, 'printThermal'])->name('print-thermal');
     Route::post('/{transaction}/cancel', [TransactionController::class, 'cancel'])->name('cancel');
 });
 
@@ -91,6 +93,8 @@ Route::prefix('expenses')->name('expenses.')->group(function () {
 Route::prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingController::class, 'index'])->name('index');
     Route::post('/', [SettingController::class, 'update'])->name('update');
+    Route::get('/printers', [SettingController::class, 'printers'])->name('printers');
+    Route::post('/test-printer', [SettingController::class, 'testPrinter'])->name('test-printer');
     Route::post('/clear-transactions', [SettingController::class, 'clearTransactions'])->name('clear-transactions');
 });
 
