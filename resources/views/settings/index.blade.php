@@ -75,6 +75,85 @@
                 <span class="form-text">Pesan ucapan terima kasih atau ketentuan garansi pada bagian bawah struk.</span>
             </div>
 
+            <!-- Alat Printer Thermal (ESC/POS) -->
+            <div style="background:var(--bg-subtle);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1rem;margin-top:1rem;">
+                <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.75rem;color:var(--text-main);">
+                    Integrasi Alat Printer Thermal (ESC/POS Langsung)
+                </div>
+
+                @php
+                    $printerMode = old('thermal_printer_mode', $settings['thermal_printer_mode'] ?? 'browser');
+                    $selectedPrinter = old('thermal_printer_name', $settings['thermal_printer_name'] ?? '');
+                @endphp
+
+                <div class="form-group">
+                    <label class="form-label">Metode Cetak Struk</label>
+                    <select name="thermal_printer_mode" id="thermal_printer_mode" class="form-select" onchange="toggleThermalModeFields()">
+                        <option value="browser" {{ $printerMode === 'browser' ? 'selected' : '' }}>Dialog Cetak Standar (PDF / Print Dialog)</option>
+                        <option value="windows_raw" {{ $printerMode === 'windows_raw' ? 'selected' : '' }}>Printer Thermal Windows (USB / Bluetooth - ESC/POS Langsung)</option>
+                        <option value="network" {{ $printerMode === 'network' ? 'selected' : '' }}>Printer Thermal Jaringan LAN / WiFi (TCP Port 9100)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="thermal-windows-fields" style="{{ $printerMode === 'windows_raw' ? '' : 'display:none;' }}">
+                    <label class="form-label">Pilih Printer Thermal Windows Terinstal</label>
+                    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                        <select name="thermal_printer_name" id="thermal_printer_name" class="form-select" style="flex:1;min-width:220px;">
+                            <option value="">-- Pilih Printer Thermal --</option>
+                            @foreach ($installedPrinters as $printer)
+                                <option value="{{ $printer }}" {{ $selectedPrinter === $printer ? 'selected' : '' }}>{{ $printer }}</option>
+                            @endforeach
+                            @if ($selectedPrinter !== '' && !in_array($selectedPrinter, $installedPrinters, true))
+                                <option value="{{ $selectedPrinter }}" selected>{{ $selectedPrinter }} (Tersimpan)</option>
+                            @endif
+                        </select>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="refreshInstalledPrinters()">Segarkan Printer</button>
+                    </div>
+                    <span class="form-text">Pastikan driver printer thermal (58mm/80mm) sudah terpasang di Windows.</span>
+                </div>
+
+                <div class="form-row" id="thermal-network-fields" style="{{ $printerMode === 'network' ? '' : 'display:none;' }}">
+                    <div class="form-group">
+                        <label class="form-label">Alamat IP Printer Thermal</label>
+                        <input type="text" name="thermal_printer_host" class="form-control"
+                               value="{{ old('thermal_printer_host', $settings['thermal_printer_host'] ?? '') }}"
+                               placeholder="192.168.1.100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Port TCP</label>
+                        <input type="number" name="thermal_printer_port" class="form-control"
+                               value="{{ old('thermal_printer_port', $settings['thermal_printer_port'] ?? '9100') }}"
+                               min="1" max="65535">
+                    </div>
+                </div>
+
+                <div class="form-row" id="thermal-hardware-options" style="{{ $printerMode !== 'browser' ? '' : 'display:none;' }}">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                            <input type="hidden" name="thermal_auto_cut" value="0">
+                            <input type="checkbox" name="thermal_auto_cut" value="1"
+                                   {{ old('thermal_auto_cut', $settings['thermal_auto_cut'] ?? '1') === '1' ? 'checked' : '' }}>
+                            <span>Potong kertas otomatis (Auto Cut)</span>
+                        </label>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                            <input type="hidden" name="thermal_open_drawer" value="0">
+                            <input type="checkbox" name="thermal_open_drawer" value="1"
+                                   {{ old('thermal_open_drawer', $settings['thermal_open_drawer'] ?? '0') === '1' ? 'checked' : '' }}>
+                            <span>Buka laci kasir otomatis (Cash Drawer)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-top:0.85rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-test-thermal" onclick="sendThermalTestPrint()">
+                        Tes Cetak Printer Thermal
+                    </button>
+                    <span class="form-text" style="margin:0;">Simpan pengaturan terlebih dahulu sebelum menjalankan tes cetak.</span>
+                </div>
+            </div>
+
             <!-- Pajak & Mata Uang -->
             <div style="font-size:0.95rem;font-weight:700;color:var(--primary);margin:1.5rem 0 0.85rem 0;border-bottom:1px solid var(--border-light);padding-bottom:0.4rem;">
                 Pajak Penjualan & Format Regional
@@ -172,3 +251,79 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function toggleThermalModeFields() {
+        const mode = document.getElementById('thermal_printer_mode')?.value || 'browser';
+        const winFields = document.getElementById('thermal-windows-fields');
+        const netFields = document.getElementById('thermal-network-fields');
+        const hwOpts = document.getElementById('thermal-hardware-options');
+
+        if (winFields) winFields.style.display = mode === 'windows_raw' ? 'block' : 'none';
+        if (netFields) netFields.style.display = mode === 'network' ? 'grid' : 'none';
+        if (hwOpts) hwOpts.style.display = mode !== 'browser' ? 'grid' : 'none';
+    }
+
+    async function refreshInstalledPrinters() {
+        const selectEl = document.getElementById('thermal_printer_name');
+        if (!selectEl) return;
+
+        const currentVal = selectEl.value;
+        try {
+            const response = await fetch(@js(route('settings.printers')), {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            if (!data.success) throw new Error('Gagal memuat daftar printer.');
+
+            selectEl.innerHTML = '<option value="">-- Pilih Printer Thermal --</option>';
+            (data.printers || []).forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                if (name === currentVal) opt.selected = true;
+                selectEl.appendChild(opt);
+            });
+
+            if (currentVal && !(data.printers || []).includes(currentVal)) {
+                const opt = document.createElement('option');
+                opt.value = currentVal;
+                opt.textContent = currentVal + ' (Tersimpan)';
+                opt.selected = true;
+                selectEl.appendChild(opt);
+            }
+
+            PetShop.toast('Daftar printer Windows berhasil diperbarui (' + (data.printers || []).length + ' printer).', 'success');
+        } catch (err) {
+            PetShop.toast('Gagal menyegarkan daftar printer: ' + err.message, 'error');
+        }
+    }
+
+    async function sendThermalTestPrint() {
+        const btn = document.getElementById('btn-test-thermal');
+        if (btn) btn.disabled = true;
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            const response = await fetch(@js(route('settings.test-printer')), {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken || ''
+                }
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Tes cetak gagal.');
+            }
+            PetShop.toast(data.message || 'Tes cetak berhasil dikirim.', 'success');
+        } catch (err) {
+            PetShop.toast(err.message, 'error');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+</script>
+@endpush
