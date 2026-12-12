@@ -19,14 +19,31 @@
 
     <div class="page-actions">
         <a href="{{ route('transactions.index') }}" class="btn btn-outline">Kembali ke Daftar</a>
-        <button type="button" class="btn btn-outline" onclick="PetShop.copyToClipboard(`{{ addslashes($receiptText) }}`)">
+        <button type="button" class="btn btn-outline" onclick="PetShop.copyToClipboard(@js($receiptText))">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
             <span>Salin Teks Struk</span>
         </button>
-        <button type="button" class="btn btn-primary" onclick="window.print()">
+        <a href="{{ route('transactions.receipt.pdf', $transaction) }}" class="btn btn-outline">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 18 15 15"/>
+            </svg>
+            <span>Download PDF</span>
+        </a>
+        <button type="button" class="btn btn-outline" onclick="PetShop.downloadReceiptImage(@js($receiptText), @js($transaction->transaction_number), @js($receiptData['paper_size'] ?? '58mm'))">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Download Gambar</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="PetShop.printThermalReceipt(@js(route('transactions.print-thermal', $transaction)))">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <polyline points="6 9 6 2 18 2 18 9"/>
                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
