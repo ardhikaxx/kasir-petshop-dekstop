@@ -152,9 +152,12 @@
                                         <a href="{{ route('transactions.show', $t) }}" class="btn btn-outline btn-sm">
                                             Rincian
                                         </a>
-                                        <a href="{{ route('transactions.receipt', $t) }}" target="_blank" class="btn btn-outline btn-sm" title="Cetak Struk">
+                                        <button type="button"
+                                                class="btn btn-outline btn-sm"
+                                                title="Cetak Struk"
+                                                onclick="openTransactionReceiptModal('{{ route('transactions.receipt', $t) }}', '{{ $t->transaction_number }}')">
                                             Struk
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -169,4 +172,167 @@
         @endif
     </div>
 </div>
+
+<!-- MODAL: Transaction History Receipt Popup -->
+<div class="modal-backdrop" id="modal-transaction-receipt">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                <span id="tx-receipt-modal-title">Struk Transaksi</span>
+            </h3>
+            <button type="button" class="modal-close" data-dismiss="modal">✕</button>
+        </div>
+        <div class="modal-body" style="background:#f8fafc;">
+            <div id="tx-receipt-modal-content" style="max-height:420px;overflow-y:auto;background:#ffffff;padding:0.5rem;border-radius:var(--radius-md);box-shadow:var(--shadow-sm);">
+                <div style="text-align:center;padding:2rem 1rem;color:var(--text-muted);">Memuat struk...</div>
+            </div>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-copy-tx-receipt" onclick="copyTransactionReceiptText()" title="Salin format teks struk ke clipboard">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Salin Teks</span>
+                </button>
+                <a href="#" class="btn btn-outline btn-sm" id="btn-download-tx-pdf" title="Unduh struk dalam format PDF">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <polyline points="9 15 12 18 15 15"/>
+                    </svg>
+                    <span>Download PDF</span>
+                </a>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-download-tx-image" onclick="downloadTransactionReceiptImage()" title="Unduh struk sebagai gambar PNG">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Download Gambar</span>
+                </button>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" data-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-primary" id="btn-print-tx-receipt" onclick="printTransactionReceiptModal()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <polyline points="6 9 6 2 18 2 18 9"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <rect x="6" y="14" width="12" height="8"/>
+                    </svg>
+                    <span>Cetak Struk Thermal</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    let currentTransactionReceipt = {
+        number: '',
+        text: '',
+        paperSize: '58mm',
+        printUrl: ''
+    };
+
+    async function openTransactionReceiptModal(receiptUrl, transactionNumber) {
+        const titleEl = document.getElementById('tx-receipt-modal-title');
+        const contentEl = document.getElementById('tx-receipt-modal-content');
+        const copyBtn = document.getElementById('btn-copy-tx-receipt');
+        const pdfLink = document.getElementById('btn-download-tx-pdf');
+        const imgBtn = document.getElementById('btn-download-tx-image');
+        const printBtn = document.getElementById('btn-print-tx-receipt');
+
+        currentTransactionReceipt = {
+            number: transactionNumber || '',
+            text: '',
+            paperSize: '58mm',
+            printUrl: ''
+        };
+
+        if (titleEl) titleEl.textContent = 'Struk #' + transactionNumber;
+        if (contentEl) {
+            contentEl.innerHTML = '<div style="text-align:center;padding:2rem 1rem;color:var(--text-muted);">Memuat struk...</div>';
+        }
+        if (copyBtn) copyBtn.disabled = true;
+        if (imgBtn) imgBtn.disabled = true;
+        if (printBtn) printBtn.disabled = true;
+        if (pdfLink) {
+            pdfLink.href = '#';
+            pdfLink.style.pointerEvents = 'none';
+            pdfLink.style.opacity = '0.5';
+        }
+
+        PetShop.openModal('modal-transaction-receipt');
+
+        try {
+            const response = await fetch(receiptUrl, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+
+            const data = await response.json();
+            if (!data.success) {
+                throw new Error(data.message || 'Gagal memuat struk.');
+            }
+
+            currentTransactionReceipt = {
+                number: data.transaction_number || transactionNumber || '',
+                text: data.receipt_text || '',
+                paperSize: data.paper_size || '58mm',
+                printUrl: data.print_url || ''
+            };
+
+            if (contentEl) contentEl.innerHTML = data.receipt_html || '';
+            if (copyBtn) copyBtn.disabled = !currentTransactionReceipt.text;
+            if (imgBtn) imgBtn.disabled = !currentTransactionReceipt.text;
+            if (printBtn) printBtn.disabled = false;
+            if (pdfLink && data.pdf_url) {
+                pdfLink.href = data.pdf_url;
+                pdfLink.style.pointerEvents = 'auto';
+                pdfLink.style.opacity = '1';
+            }
+        } catch (error) {
+            if (contentEl) {
+                contentEl.innerHTML = '<div class="alert alert-danger">Gagal memuat preview struk: ' + error.message + '</div>';
+            }
+            PetShop.toast('Gagal memuat struk transaksi.', 'error');
+        }
+    }
+
+    function copyTransactionReceiptText() {
+        if (currentTransactionReceipt.text) {
+            PetShop.copyToClipboard(currentTransactionReceipt.text);
+        }
+    }
+
+    function downloadTransactionReceiptImage() {
+        if (currentTransactionReceipt.text) {
+            PetShop.downloadReceiptImage(
+                currentTransactionReceipt.text,
+                currentTransactionReceipt.number,
+                currentTransactionReceipt.paperSize
+            );
+        }
+    }
+
+    function printTransactionReceiptModal() {
+        PetShop.printThermalReceipt(currentTransactionReceipt.printUrl);
+    }
+</script>
+@endpush
