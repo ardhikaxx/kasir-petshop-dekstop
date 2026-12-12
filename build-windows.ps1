@@ -35,10 +35,11 @@ if (-not (Test-Path "build")) { New-Item -ItemType Directory -Path "build" -Forc
 & "build\MakeIcon.exe" "build\app.ico"
 Write-Host "  - Application Icon generated: OK" -ForegroundColor Green
 
-# 3. Compile Launcher & Uninstaller
-Write-Host "`n[3/7] Compiling native launcher and uninstaller..." -ForegroundColor Yellow
+# 3. Compile Launcher, Raw Thermal Helper & Uninstaller
+Write-Host "`n[3/7] Compiling native launcher and thermal helper..." -ForegroundColor Yellow
 & $cscPath /target:winexe /out:KasirPetShop.exe /win32icon:build\app.ico /r:System.Windows.Forms.dll /r:System.Drawing.dll launcher\KasirPetShop.cs
-Write-Host "  - KasirPetShop.exe compiled: OK" -ForegroundColor Green
+& $cscPath /target:exe /out:build\RawPrint.exe /r:System.Drawing.dll installer\RawPrint.cs
+Write-Host "  - KasirPetShop.exe & RawPrint.exe compiled: OK" -ForegroundColor Green
 
 # 4. Assemble Portable App Directory
 Write-Host "`n[4/7] Assembling portable release directory..." -ForegroundColor Yellow
@@ -106,6 +107,64 @@ Copy-Item "composer.json" "$portableAppDir\composer.json" -Force
 Copy-Item "composer.lock" "$portableAppDir\composer.lock" -Force
 Copy-Item "KasirPetShop.exe" "$portableAppDir\KasirPetShop.exe" -Force
 Copy-Item "build\app.ico" "$portableAppDir\app.ico" -Force
+New-Item -ItemType Directory -Path "$portableAppDir\build" -Force | Out-Null
+Copy-Item "build\RawPrint.exe" "$portableAppDir\build\RawPrint.exe" -Force
+
+# Ensure no dev-server hot file or stale config/route caches are shipped
+Remove-Item "$portableAppDir\public\hot" -Force -ErrorAction SilentlyContinue
+Remove-Item "$portableAppDir\bootstrap\cache\config.php", "$portableAppDir\bootstrap\cache\routes-*.php" -Force -ErrorAction SilentlyContinue
+
+# Ensure packaged SQLite database is completely clean (0 transactions, 0 products, 0 services, only categories & settings)
+Remove-Item "$portableAppDir\database\*.sqlite*" -Force -ErrorAction SilentlyContinue
+$cleanPackagedDb = Join-Path $portableAppDir "database\database.sqlite"
+New-Item -ItemType File -Path $cleanPackagedDb -Force | Out-Null
+$prevDbEnv = $env:DB_DATABASE
+$prevUserDataEnv = $env:KASIR_USER_DATA_DIR
+$env:DB_DATABASE = $cleanPackagedDb
+Remove-Item Env:KASIR_USER_DATA_DIR -ErrorAction SilentlyContinue
+try {
+    & "$phpDest\php.exe" -c "$phpDest\php.ini" "$portableAppDir\artisan" app:desktop-init --force | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to initialize clean SQLite database inside portable_app."
+    }
+
+    $verifyScript = @'
+<?php
+$dbPath = $argv[1] ?? '';
+$pdo = new PDO('sqlite:' . $dbPath);
+$counts = [];
+foreach (['categories', 'products', 'services', 'transactions', 'transaction_items', 'stock_movements', 'capital_expenses', 'settings'] as $table) {
+    $counts[$table] = (int) $pdo->query("SELECT COUNT(*) FROM {$table}")->fetchColumn();
+}
+if ($counts['categories'] < 1 || $counts['settings'] < 1) {
+    fwrite(STDERR, "Missing initial categories or settings: " . json_encode($counts) . "\n");
+    exit(1);
+}
+foreach (['products', 'services', 'transactions', 'transaction_items', 'stock_movements', 'capital_expenses'] as $emptyTable) {
+    if ($counts[$emptyTable] !== 0) {
+        fwrite(STDERR, "Expected {$emptyTable} to be 0, found {$counts[$emptyTable]}\n");
+        exit(1);
+    }
+}
+echo json_encode($counts);
+'@
+    $verifyResult = $verifyScript | & "$phpDest\php.exe" -c "$phpDest\php.ini" -- "$cleanPackagedDb"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Clean SQLite verification failed: $verifyResult"
+    }
+    Write-Host "  - Clean SQLite verified ($verifyResult): OK" -ForegroundColor Green
+} finally {
+    if ($null -eq $prevDbEnv) {
+        Remove-Item Env:DB_DATABASE -ErrorAction SilentlyContinue
+    } else {
+        $env:DB_DATABASE = $prevDbEnv
+    }
+    if ($null -eq $prevUserDataEnv) {
+        Remove-Item Env:KASIR_USER_DATA_DIR -ErrorAction SilentlyContinue
+    } else {
+        $env:KASIR_USER_DATA_DIR = $prevUserDataEnv
+    }
+}
 
 # Compile Uninstaller directly into portable directory
 & $cscPath /target:winexe /out:"$portableAppDir\uninstall.exe" /win32icon:build\app.ico /r:System.Windows.Forms.dll /r:System.Drawing.dll installer\KasirPetShopUninstall.cs
