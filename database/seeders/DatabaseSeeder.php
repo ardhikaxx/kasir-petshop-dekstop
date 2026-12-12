@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
-use App\Models\Service;
 use App\Models\Setting;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -24,6 +23,12 @@ class DatabaseSeeder extends Seeder
             'store_email' => 'info@petcareshop.local',
             'receipt_footer' => "Terima kasih atas kunjungan Anda!\nKesehatan & kebahagiaan anabul adalah prioritas kami.",
             'receipt_paper_size' => '58mm',
+            'thermal_printer_mode' => 'browser',
+            'thermal_printer_name' => '',
+            'thermal_printer_host' => '',
+            'thermal_printer_port' => '9100',
+            'thermal_auto_cut' => '1',
+            'thermal_open_drawer' => '0',
             'tax_enabled' => '0',
             'tax_percentage' => '0',
             'currency' => 'Rp',
@@ -39,7 +44,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 2. Initial Categories
+        // 2. Initial Categories (helper master data; products, services, and transactions start empty)
         $categories = [
             ['name' => 'Kucing', 'slug' => 'kucing', 'type' => 'product', 'description' => 'Perlengkapan, pakan, & kebutuhan kucing'],
             ['name' => 'Anjing', 'slug' => 'anjing', 'type' => 'product', 'description' => 'Perlengkapan, pakan, & kebutuhan anjing'],
@@ -59,70 +64,6 @@ class DatabaseSeeder extends Seeder
             Category::query()->updateOrCreate(
                 ['slug' => $cat['slug']],
                 $cat
-            );
-        }
-
-        // 3. Initial Pet Shop Services
-        $groomingCategory = Category::where('slug', 'layanan-grooming')->first();
-        $hotelCategory = Category::where('slug', 'penitipan-pet-hotel')->first();
-
-        $services = [
-            [
-                'category_id' => $groomingCategory?->id,
-                'code' => 'SRV-001',
-                'name' => 'Mandi Sehat Kucing',
-                'price' => 50000,
-                'cost_price' => 10000,
-                'estimated_duration' => '45 Menit',
-                'description' => 'Mandi bersih, potong kuku, pembersihan telinga',
-                'is_active' => true,
-            ],
-            [
-                'category_id' => $groomingCategory?->id,
-                'code' => 'SRV-002',
-                'name' => 'Grooming Lengkap Kucing (Kutu/Jamur)',
-                'price' => 75000,
-                'cost_price' => 15000,
-                'estimated_duration' => '60 Menit',
-                'description' => 'Mandi anti kutu/jamur, potong kuku, sisir bulu gimbal',
-                'is_active' => true,
-            ],
-            [
-                'category_id' => $groomingCategory?->id,
-                'code' => 'SRV-003',
-                'name' => 'Mandi Sehat Anjing Kecil',
-                'price' => 65000,
-                'cost_price' => 12000,
-                'estimated_duration' => '60 Menit',
-                'description' => 'Mandi bersih, potong kuku, pembersihan telinga anjing ras kecil',
-                'is_active' => true,
-            ],
-            [
-                'category_id' => $groomingCategory?->id,
-                'code' => 'SRV-004',
-                'name' => 'Potong Kuku & Rapikan Bulu Telapak',
-                'price' => 25000,
-                'cost_price' => 0,
-                'estimated_duration' => '20 Menit',
-                'description' => 'Potong kuku dan perapihan bulu telapak kaki',
-                'is_active' => true,
-            ],
-            [
-                'category_id' => $hotelCategory?->id,
-                'code' => 'SRV-005',
-                'name' => 'Penitipan Hewan (Pet Hotel / Hari)',
-                'price' => 60000,
-                'cost_price' => 15000,
-                'estimated_duration' => '1 Hari',
-                'description' => 'Penitipan harian ber-AC termasuk pemantauan dan makan',
-                'is_active' => true,
-            ],
-        ];
-
-        foreach ($services as $srv) {
-            Service::query()->updateOrCreate(
-                ['code' => $srv['code']],
-                $srv
             );
         }
     }
