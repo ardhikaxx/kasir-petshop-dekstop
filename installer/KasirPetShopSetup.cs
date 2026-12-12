@@ -36,6 +36,8 @@ namespace KasirPetShopInstaller
         private CheckBox desktopShortcutCheckBox;
         private CheckBox startMenuShortcutCheckBox;
         private CheckBox launchCheckBox;
+        private CheckBox resetDbCheckBox;
+        private Label infoNote;
         private Button installButton;
         private Button cancelButton;
 
@@ -54,6 +56,7 @@ namespace KasirPetShopInstaller
         private bool createDesktop;
         private bool createStartMenu;
         private bool launchAfter;
+        private bool resetDatabase;
         private string installedExePath;
 
         public InstallerForm()
@@ -64,7 +67,7 @@ namespace KasirPetShopInstaller
         private void InitializeComponent()
         {
             this.Text = "Instalasi Aurora Vetcare Desktop v1.0.0";
-            this.Size = new Size(580, 430);
+            this.Size = new Size(580, 470);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.StartPosition = FormStartPosition.CenterScreen;
@@ -162,12 +165,27 @@ namespace KasirPetShopInstaller
             launchCheckBox.AutoSize = true;
             bodyPanel.Controls.Add(launchCheckBox);
 
-            Label infoNote = new Label();
-            infoNote.Text = "Catatan: Database dan data transaksi akan disimpan secara terpisah di folder pengguna (%LOCALAPPDATA%\\KasirPetShop), sehingga data Anda aman dan tidak akan hilang saat aplikasi diperbarui.";
+            string existingUserDbPath = Path.Combine(localAppData, "KasirPetShop", "data", "database.sqlite");
+            bool hasExistingDb = File.Exists(existingUserDbPath);
+
+            resetDbCheckBox = new CheckBox();
+            resetDbCheckBox.Text = "Reset database lokal ke awal bersih (0 transaksi, 0 produk, 0 layanan)";
+            resetDbCheckBox.Checked = false;
+            resetDbCheckBox.ForeColor = Color.FromArgb(145, 92, 77);
+            resetDbCheckBox.Font = new Font("Segoe UI", 9.0f, FontStyle.Bold);
+            resetDbCheckBox.Location = new Point(24, 175);
+            resetDbCheckBox.AutoSize = true;
+            resetDbCheckBox.Visible = hasExistingDb;
+            bodyPanel.Controls.Add(resetDbCheckBox);
+
+            infoNote = new Label();
+            infoNote.Text = hasExistingDb
+                ? "Database lokal sudah ada di komputer ini. Biarkan opsi reset tidak dicentang jika ingin mempertahankan data lama, atau centang untuk memulai dari awal (0 transaksi, hanya kategori)."
+                : "Catatan: Database dan data transaksi akan disimpan secara terpisah di folder pengguna (%LOCALAPPDATA%\\KasirPetShop), sehingga data Anda aman dan tidak akan hilang saat aplikasi diperbarui.";
             infoNote.ForeColor = Color.FromArgb(71, 85, 105);
             infoNote.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
-            infoNote.Location = new Point(24, 185);
-            infoNote.Size = new Size(510, 48);
+            infoNote.Location = new Point(24, hasExistingDb ? 206 : 185);
+            infoNote.Size = new Size(510, 52);
             bodyPanel.Controls.Add(infoNote);
 
             installButton = new Button();
@@ -177,7 +195,7 @@ namespace KasirPetShopInstaller
             installButton.FlatStyle = FlatStyle.Flat;
             installButton.FlatAppearance.BorderSize = 0;
             installButton.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
-            installButton.Location = new Point(380, 250);
+            installButton.Location = new Point(380, 276);
             installButton.Size = new Size(154, 38);
             installButton.Cursor = Cursors.Hand;
             installButton.Click += StartInstallation;
@@ -185,7 +203,7 @@ namespace KasirPetShopInstaller
 
             cancelButton = new Button();
             cancelButton.Text = "Batal";
-            cancelButton.Location = new Point(275, 250);
+            cancelButton.Location = new Point(275, 276);
             cancelButton.Size = new Size(95, 38);
             cancelButton.Click += delegate { this.Close(); };
             bodyPanel.Controls.Add(cancelButton);
@@ -276,6 +294,24 @@ namespace KasirPetShopInstaller
             createDesktop = desktopShortcutCheckBox.Checked;
             createStartMenu = startMenuShortcutCheckBox.Checked;
             launchAfter = launchCheckBox.Checked;
+            resetDatabase = resetDbCheckBox.Visible && resetDbCheckBox.Checked;
+
+            if (resetDbCheckBox.Visible && !resetDatabase)
+            {
+                DialogResult askReset = MessageBox.Show(
+                    "Database lokal dari instalasi sebelumnya sudah ada di komputer ini.\n\n" +
+                    "Apakah Anda ingin MERESET database ke awal bersih (0 transaksi, 0 produk, 0 layanan, hanya kategori)?\n\n" +
+                    "• Pilih 'Yes' untuk mulai bersih dari awal (database lama dibackup otomatis).\n" +
+                    "• Pilih 'No' untuk mempertahankan data yang sudah ada.",
+                    "Konfirmasi Database Lokal",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                );
+                if (askReset == DialogResult.Yes)
+                {
+                    resetDatabase = true;
+                }
+            }
 
             // Switch to progress UI
             folderLabel.Visible = false;
@@ -284,6 +320,8 @@ namespace KasirPetShopInstaller
             desktopShortcutCheckBox.Visible = false;
             startMenuShortcutCheckBox.Visible = false;
             launchCheckBox.Visible = false;
+            resetDbCheckBox.Visible = false;
+            infoNote.Visible = false;
             installButton.Visible = false;
             cancelButton.Visible = false;
 
@@ -297,8 +335,9 @@ namespace KasirPetShopInstaller
         private void Worker_DoWork(object sender, DoWorkEventArgs e)
         {
             // 1. Close existing app instances
-            worker.ReportProgress(3, "Menutup proses Kasir Pet Shop lama jika sedang berjalan...");
+            worker.ReportProgress(3, "Menutup proses Aurora Vetcare lama jika sedang berjalan...");
             KillProcessesByName("KasirPetShop");
+            KillPhpInsideDir(targetInstallDir);
 
             // 2. Ensure target install folder exists
             worker.ReportProgress(6, "Membuat folder instalasi...");
@@ -387,10 +426,28 @@ namespace KasirPetShopInstaller
             Directory.CreateDirectory(logsDir);
             Directory.CreateDirectory(storageDir);
 
-            // 5. Setup SQLite database without overwriting existing data
+            // 5. Setup SQLite database without overwriting existing data (unless user chose reset)
             worker.ReportProgress(87, "Memeriksa database SQLite lokal...");
             string userDbPath = Path.Combine(dataDir, "database.sqlite");
             string packagedDbPath = Path.Combine(targetInstallDir, "database", "database.sqlite");
+
+            if (resetDatabase && File.Exists(userDbPath))
+            {
+                try
+                {
+                    string backupFile = Path.Combine(backupsDir, string.Format("pre_reset_{0:yyyyMMdd_HHmmss}.sqlite", DateTime.Now));
+                    File.Copy(userDbPath, backupFile, true);
+                }
+                catch { }
+
+                foreach (string sidecar in new[] { userDbPath, userDbPath + "-wal", userDbPath + "-shm" })
+                {
+                    if (File.Exists(sidecar))
+                    {
+                        File.Delete(sidecar);
+                    }
+                }
+            }
 
             if (!File.Exists(userDbPath))
             {
@@ -427,7 +484,7 @@ namespace KasirPetShopInstaller
                     p.StartInfo.EnvironmentVariables["KASIR_USER_DATA_DIR"] = userDataDir;
                     p.StartInfo.EnvironmentVariables["DB_DATABASE"] = userDbPath;
                     p.Start();
-                    p.WaitForExit(15000);
+                    p.WaitForExit(30000);
                 }
                 catch { }
             }
@@ -554,6 +611,30 @@ namespace KasirPetShopInstaller
                         }
                         catch { }
                     }
+                }
+            }
+            catch { }
+        }
+
+        private static void KillPhpInsideDir(string installDir)
+        {
+            if (string.IsNullOrEmpty(installDir)) return;
+
+            try
+            {
+                string normalizedDir = Path.GetFullPath(installDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                foreach (Process p in Process.GetProcessesByName("php"))
+                {
+                    try
+                    {
+                        string exePath = p.MainModule != null ? p.MainModule.FileName : null;
+                        if (!string.IsNullOrEmpty(exePath) && exePath.StartsWith(normalizedDir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            p.Kill();
+                            p.WaitForExit(1000);
+                        }
+                    }
+                    catch { }
                 }
             }
             catch { }
