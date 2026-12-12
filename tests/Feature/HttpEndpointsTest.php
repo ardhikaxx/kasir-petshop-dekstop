@@ -74,6 +74,17 @@ test('can view thermal receipt page', function () {
     $response = $this->get("/transactions/{$tx->id}/receipt");
     $response->assertStatus(200);
 
+    $responseJson = $this->getJson("/transactions/{$tx->id}/receipt");
+    $responseJson->assertStatus(200)
+        ->assertJsonStructure(['success', 'transaction_number', 'receipt_html', 'receipt_text'])
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('transaction_number', 'PET-20261005-9999');
+
+    $responseIndex = $this->get('/transactions');
+    $responseIndex->assertStatus(200)
+        ->assertSee('openTransactionReceiptModal', false)
+        ->assertSee('modal-transaction-receipt', false);
+
     $responseShow = $this->get("/transactions/{$tx->id}");
     $responseShow->assertStatus(200);
 });
