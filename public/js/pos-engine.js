@@ -678,8 +678,22 @@ window.PosEngine = (function() {
         PetShop.copyToClipboard(lastTransaction.receipt_text);
       }
     },
+    downloadReceiptPdf: () => {
+      if (lastTransaction && lastTransaction.pdf_url) {
+        window.location.href = lastTransaction.pdf_url;
+      }
+    },
+    downloadReceiptImage: () => {
+      if (lastTransaction && lastTransaction.receipt_text) {
+        PetShop.downloadReceiptImage(
+          lastTransaction.receipt_text,
+          lastTransaction.transaction_number,
+          lastTransaction.paper_size || '58mm'
+        );
+      }
+    },
     printReceipt: () => {
-      window.print();
+      PetShop.printThermalReceipt(lastTransaction?.print_url || null);
     }
   };
 })();
