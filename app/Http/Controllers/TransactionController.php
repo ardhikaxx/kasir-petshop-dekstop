@@ -3,19 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Services\ReceiptPdfService;
 use App\Services\ReceiptService;
+use App\Services\ThermalPrinterService;
 use App\Services\TransactionService;
 use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TransactionController extends Controller
 {
     public function __construct(
         protected TransactionService $transactionService,
-        protected ReceiptService $receiptService
+        protected ReceiptService $receiptService,
+        protected ReceiptPdfService $receiptPdfService,
+        protected ThermalPrinterService $thermalPrinterService
     ) {}
 
     /**
@@ -71,13 +76,65 @@ class TransactionController extends Controller
     }
 
     /**
-     * Render receipt printable view (for thermal printer dialog).
+     * Render receipt printable view (for thermal printer dialog) or JSON payload for modal preview.
      */
-    public function receipt(Transaction $transaction): View
+    public function receipt(Request $request, Transaction $transaction): View|JsonResponse
     {
+        $transaction->loadMissing(['items.product', 'items.service']);
         $receiptData = $this->receiptService->formatReceiptData($transaction);
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'transaction_number' => $transaction->transaction_number,
+                'paper_size' => $receiptData['paper_size'],
+                'pdf_url' => route('transactions.receipt.pdf', $transaction),
+                'print_url' => route('transactions.print-thermal', $transaction),
+                'receipt_html' => view('receipts.thermal', compact('receiptData'))->render(),
+                'receipt_text' => $this->receiptService->formatPlainText($transaction),
+            ]);
+        }
+
         return view('receipts.thermal', compact('receiptData'));
+    }
+
+    /**
+     * Download thermal-sized PDF receipt for a transaction.
+     */
+    public function downloadPdf(Transaction $transaction): Response
+    {
+        $pdfContent = $this->receiptPdfService->generateReceiptPdf($transaction);
+        $filename = 'struk-'.$transaction->transaction_number.'.pdf';
+
+        return response($pdfContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Content-Length' => (string) strlen($pdfContent),
+        ]);
+    }
+
+    /**
+     * Print receipt directly to configured ESC/POS thermal printer (or signal browser fallback).
+     */
+    public function printThermal(Transaction $transaction): JsonResponse
+    {
+        try {
+            $result = $this->thermalPrinterService->printTransaction($transaction);
+
+            return response()->json([
+                'success' => true,
+                'printed' => $result['printed'],
+                'fallback' => $result['fallback'],
+                'message' => $result['message'],
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'printed' => false,
+                'fallback' => null,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 
     /**
