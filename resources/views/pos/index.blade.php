@@ -297,14 +297,31 @@
                 <!-- Populated dynamically with thermal receipt html -->
             </div>
         </div>
-        <div class="modal-footer" style="justify-content:space-between;">
-            <div>
-                <button type="button" class="btn btn-outline" onclick="PosEngine.copyReceiptText()" title="Salin format teks struk ke clipboard">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="PosEngine.copyReceiptText()" title="Salin format teks struk ke clipboard">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
-                    <span>Salin Teks Struk</span>
+                    <span>Salin Teks</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="PosEngine.downloadReceiptPdf()" title="Unduh struk dalam format PDF">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <polyline points="9 15 12 18 15 15"/>
+                    </svg>
+                    <span>Download PDF</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="PosEngine.downloadReceiptImage()" title="Unduh struk sebagai gambar PNG">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span>Download Gambar</span>
                 </button>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
