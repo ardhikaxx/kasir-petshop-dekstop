@@ -110,9 +110,156 @@ window.PetShop = (function() {
     }
   }
 
-  // 5. Print Receipt Trigger
+  // 5. Print Receipt Trigger (ESC/POS Thermal or Clean 1-Page Browser Print Fallback)
   function printReceipt() {
+    const source = document.querySelector('.modal-backdrop.show .printable-area')
+      || document.querySelector('.printable-area');
+
+    if (!source) {
+      window.print();
+      return;
+    }
+
+    const existingRoot = document.getElementById('print-only-root');
+    if (existingRoot) {
+      existingRoot.remove();
+    }
+
+    const printRoot = document.createElement('div');
+    printRoot.id = 'print-only-root';
+
+    const clone = source.cloneNode(true);
+    clone.removeAttribute('id');
+    printRoot.appendChild(clone);
+    document.body.appendChild(printRoot);
+    document.body.classList.add('printing-receipt');
+
+    let cleaned = false;
+    const printMediaQuery = window.matchMedia ? window.matchMedia('print') : null;
+    const onMediaChange = (mql) => {
+      if (!mql.matches) {
+        cleanup();
+      }
+    };
+
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      if (printMediaQuery && printMediaQuery.removeEventListener) {
+        printMediaQuery.removeEventListener('change', onMediaChange);
+      }
+      document.body.classList.remove('printing-receipt');
+      if (printRoot.parentNode) {
+        printRoot.parentNode.removeChild(printRoot);
+      }
+    };
+
+    if (printMediaQuery && printMediaQuery.addEventListener) {
+      printMediaQuery.addEventListener('change', onMediaChange);
+    }
+
+    window.addEventListener('afterprint', cleanup, { once: true });
     window.print();
+  }
+
+  async function printThermalReceipt(printUrl) {
+    if (!printUrl) {
+      printReceipt();
+      return;
+    }
+
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+      const response = await fetch(printUrl, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': csrfToken || ''
+        }
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        toast(data.message || 'Gagal mencetak ke printer thermal.', 'error');
+        return;
+      }
+
+      if (data.printed) {
+        toast(data.message || 'Struk berhasil dicetak ke printer thermal.', 'success');
+      } else if (data.fallback === 'browser') {
+        printReceipt();
+      }
+    } catch (err) {
+      toast('Gagal menghubungi layanan cetak thermal: ' + err.message, 'error');
+    }
+  }
+
+  // 6. Download Thermal Receipt as High-DPI PNG Image
+  function downloadReceiptImage(receiptText, transactionNumber, paperSize = '58mm') {
+    if (!receiptText) {
+      toast('Data teks struk belum tersedia untuk diunduh.', 'warning');
+      return;
+    }
+
+    const lines = String(receiptText).replace(/\r\n/g, '\n').split('\n');
+    const is80mm = paperSize === '80mm';
+    const fontSize = is80mm ? 14 : 15;
+    const lineHeight = is80mm ? 21 : 22;
+    const paddingX = 22;
+    const paddingY = 24;
+    const scale = 2;
+
+    const measureCanvas = document.createElement('canvas');
+    const measureCtx = measureCanvas.getContext('2d');
+    measureCtx.font = `${fontSize}px Consolas, "Courier New", monospace`;
+
+    let maxLineWidth = is80mm ? 380 : 280;
+    lines.forEach(line => {
+      const w = measureCtx.measureText(line).width;
+      if (w > maxLineWidth) {
+        maxLineWidth = w;
+      }
+    });
+
+    const width = Math.ceil(maxLineWidth + paddingX * 2);
+    const height = Math.ceil(paddingY * 2 + lines.length * lineHeight);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Paper background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle receipt border
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(6, 6, width - 12, height - 12);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.textBaseline = 'top';
+
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      const isBold = idx === 0 || trimmed.startsWith('TOTAL ') || trimmed === '*** LUNAS ***';
+      ctx.font = `${isBold ? 'bold ' : ''}${fontSize}px Consolas, "Courier New", monospace`;
+      ctx.fillText(line, paddingX, paddingY + idx * lineHeight);
+    });
+
+    const link = document.createElement('a');
+    link.download = `struk-${transactionNumber || 'transaksi'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast('Gambar struk PNG berhasil diunduh.', 'success');
   }
 
   // Global listeners for modals and shortcuts
@@ -155,6 +302,8 @@ window.PetShop = (function() {
     formatRupiah,
     parseRupiah,
     copyToClipboard,
-    printReceipt
+    printReceipt,
+    printThermalReceipt,
+    downloadReceiptImage
   };
 })();
