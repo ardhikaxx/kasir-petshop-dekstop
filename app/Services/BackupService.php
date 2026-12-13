@@ -173,7 +173,7 @@ class BackupService
             'app' => 'Kasir Pet Shop Desktop',
             'version' => '1.0.0',
             'exported_at' => Carbon::now('Asia/Jakarta')->toIso8601String(),
-            'settings' => Setting::all()->toArray(),
+            'settings' => Setting::query()->where('key', '!=', PinAccessService::SETTING_KEY)->get()->toArray(),
             'categories' => Category::all()->toArray(),
             'products' => Product::withTrashed()->get()->toArray(),
             'services' => Service::withTrashed()->get()->toArray(),
