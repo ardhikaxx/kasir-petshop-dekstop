@@ -221,6 +221,61 @@
     </div>
 </div>
 
+<!-- Keamanan & Ubah PIN Akses -->
+<div class="card" style="max-width: 800px; margin: 2rem auto 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title" style="display:flex;align-items:center;gap:0.5rem;">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>Keamanan & PIN Akses Menu (4 Digit)</span>
+        </h2>
+    </div>
+    <div class="card-body">
+        <p style="color: var(--text-muted); font-size: 0.875rem; line-height: 1.5; margin-bottom: 1.15rem;">
+            PIN 4 digit digunakan untuk mengunci akses menu Produk, Kategori, Stok, Modal, Layanan, Laporan, Pengaturan, dan Backup.
+        </p>
+
+        <form method="POST" action="{{ route('settings.update-pin') }}" autocomplete="off">
+            @csrf
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label required" for="current_pin">PIN Saat Ini (4 Digit)</label>
+                    <input type="password" name="current_pin" id="current_pin" class="form-control pin-numeric-only"
+                           inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" required autocomplete="off">
+                    @error('current_pin')
+                        <span class="form-text" style="color:var(--danger);font-weight:600;">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label required" for="new_pin">PIN Baru (4 Digit)</label>
+                    <input type="password" name="new_pin" id="new_pin" class="form-control pin-numeric-only"
+                           inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" required autocomplete="new-password">
+                    @error('new_pin')
+                        <span class="form-text" style="color:var(--danger);font-weight:600;">{{ $message }}</span>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="form-group" style="max-width: 380px;">
+                <label class="form-label required" for="new_pin_confirmation">Konfirmasi PIN Baru</label>
+                <input type="password" name="new_pin_confirmation" id="new_pin_confirmation" class="form-control pin-numeric-only"
+                       inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" required autocomplete="new-password">
+                @error('new_pin_confirmation')
+                    <span class="form-text" style="color:var(--danger);font-weight:600;">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-light);">
+                <button type="submit" class="btn btn-primary">Simpan PIN Baru</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Danger Zone: Reset Transaksi Kasir -->
 <div class="card" style="max-width: 800px; margin: 2rem auto 0 auto; border: 1px solid #fecaca; background: #fff;">
     <div class="card-header" style="background: #fef2f2; border-bottom: 1px solid #fee2e2;">
@@ -325,5 +380,11 @@
             if (btn) btn.disabled = false;
         }
     }
+
+    document.querySelectorAll('.pin-numeric-only').forEach((input) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(0, 4);
+        });
+    });
 </script>
 @endpush
