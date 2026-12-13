@@ -68,10 +68,11 @@ test('calculates sales report and best selling items', function () {
     expect($bestProducts)->toHaveCount(1)
         ->and((int) $bestProducts->first()->total_qty)->toBe(10);
 
-    $response = $this->get(route('reports.index', [
-        'start_date' => $todayStr,
-        'end_date' => $todayStr,
-    ]));
+    $response = $this->withSession(['pin_unlocked_feature' => 'reports'])
+        ->get(route('reports.index', [
+            'start_date' => $todayStr,
+            'end_date' => $todayStr,
+        ]));
 
     $response->assertStatus(200)
         ->assertSee('daily-sales-svg', false)
