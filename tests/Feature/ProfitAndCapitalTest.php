@@ -79,54 +79,59 @@ test('computes modal and profit per pcs and per transaction and renders them in 
 test('can create update and delete capital expenses via HTTP and validates input', function () {
     $today = now('Asia/Jakarta')->format('Y-m-d');
 
-    $this->post(route('expenses.store'), [
-        'expense_date' => $today,
-        'category' => 'operasional',
-        'title' => 'Listrik & Kemasan Plastik',
-        'amount' => 45000,
-        'payment_method' => 'cash',
-        'notes' => 'Pengeluaran harian',
-    ])->assertRedirect();
+    $this->withSession(['pin_unlocked_feature' => 'expenses'])
+        ->post(route('expenses.store'), [
+            'expense_date' => $today,
+            'category' => 'operasional',
+            'title' => 'Listrik & Kemasan Plastik',
+            'amount' => 45000,
+            'payment_method' => 'cash',
+            'notes' => 'Pengeluaran harian',
+        ])->assertRedirect();
 
     $expense = CapitalExpense::first();
     expect($expense)->not->toBeNull()
         ->and($expense->title)->toBe('Listrik & Kemasan Plastik')
         ->and((float) $expense->amount)->toBe(45000.0);
 
-    $this->put(route('expenses.update', $expense), [
-        'expense_date' => $today,
-        'category' => 'operasional',
-        'title' => 'Listrik & Kemasan Plastik Updated',
-        'amount' => 50000,
-        'payment_method' => 'transfer',
-    ])->assertRedirect(route('expenses.index'));
+    $this->withSession(['pin_unlocked_feature' => 'expenses'])
+        ->put(route('expenses.update', $expense), [
+            'expense_date' => $today,
+            'category' => 'operasional',
+            'title' => 'Listrik & Kemasan Plastik Updated',
+            'amount' => 50000,
+            'payment_method' => 'transfer',
+        ])->assertRedirect(route('expenses.index'));
 
     expect($expense->fresh()->title)->toBe('Listrik & Kemasan Plastik Updated')
         ->and((float) $expense->fresh()->amount)->toBe(50000.0);
 
-    $this->delete(route('expenses.destroy', $expense))
+    $this->withSession(['pin_unlocked_feature' => 'expenses'])
+        ->delete(route('expenses.destroy', $expense))
         ->assertRedirect();
 
     expect(CapitalExpense::count())->toBe(0);
 
-    $this->post(route('expenses.store'), [
-        'expense_date' => $today,
-        'category' => 'invalid_cat',
-        'title' => '',
-        'amount' => 0,
-        'payment_method' => 'cash',
-    ])->assertSessionHasErrors(['category', 'title', 'amount']);
+    $this->withSession(['pin_unlocked_feature' => 'expenses'])
+        ->post(route('expenses.store'), [
+            'expense_date' => $today,
+            'category' => 'invalid_cat',
+            'title' => '',
+            'amount' => 0,
+            'payment_method' => 'cash',
+        ])->assertSessionHasErrors(['category', 'title', 'amount']);
 });
 
 test('stock in calculates cost price from total_capital and records kulakan capital expense when checked', function () {
-    $this->post(route('inventory.stock-in'), [
-        'product_id' => $this->product->id,
-        'quantity' => 10,
-        'total_capital' => 220000, // auto 22.000 / pcs
-        'record_capital_expense' => '1',
-        'payment_method' => 'transfer',
-        'reference_number' => 'PO-2026-001',
-    ])->assertRedirect(route('inventory.index'));
+    $this->withSession(['pin_unlocked_feature' => 'inventory'])
+        ->post(route('inventory.stock-in'), [
+            'product_id' => $this->product->id,
+            'quantity' => 10,
+            'total_capital' => 220000, // auto 22.000 / pcs
+            'record_capital_expense' => '1',
+            'payment_method' => 'transfer',
+            'reference_number' => 'PO-2026-001',
+        ])->assertRedirect(route('inventory.index'));
 
     $this->product->refresh();
     expect($this->product->stock)->toBe(25)
@@ -144,19 +149,20 @@ test('stock in calculates cost price from total_capital and records kulakan capi
 });
 
 test('product creation can optionally record initial stock capital expense', function () {
-    $this->post(route('products.store'), [
-        'category_id' => $this->category->id,
-        'name' => 'Pasir Tofu 6L',
-        'type' => 'Pasir',
-        'unit' => 'pack',
-        'cost_price' => 30000,
-        'selling_price' => 45000,
-        'stock' => 8,
-        'min_stock' => 3,
-        'is_active' => '1',
-        'record_capital_expense' => '1',
-        'initial_payment_method' => 'cash',
-    ])->assertRedirect(route('products.index'));
+    $this->withSession(['pin_unlocked_feature' => 'products'])
+        ->post(route('products.store'), [
+            'category_id' => $this->category->id,
+            'name' => 'Pasir Tofu 6L',
+            'type' => 'Pasir',
+            'unit' => 'pack',
+            'cost_price' => 30000,
+            'selling_price' => 45000,
+            'stock' => 8,
+            'min_stock' => 3,
+            'is_active' => '1',
+            'record_capital_expense' => '1',
+            'initial_payment_method' => 'cash',
+        ])->assertRedirect(route('products.index'));
 
     $expense = CapitalExpense::where('category', 'kulakan')->first();
     expect($expense)->not->toBeNull()
@@ -218,23 +224,26 @@ test('dashboard and sales report compute modal terjual, modal keluar, and estima
         ->assertSee('55.000')
         ->assertSee('50.000');
 
-    $this->get(route('reports.index', ['start_date' => $today, 'end_date' => $today]))
+    $this->withSession(['pin_unlocked_feature' => 'reports'])
+        ->get(route('reports.index', ['start_date' => $today, 'end_date' => $today]))
         ->assertOk()
         ->assertSee('55.000')
         ->assertSee('50.000');
 });
 
 test('settings saves default_min_stock and initial_capital and applies default_min_stock on product create form', function () {
-    $this->post(route('settings.update'), [
-        'store_name' => 'Aurora Vetcare',
-        'receipt_paper_size' => '58mm',
-        'tax_enabled' => '0',
-        'tax_percentage' => '0',
-        'default_min_stock' => '12',
-        'initial_capital' => '5000000',
-    ])->assertRedirect(route('settings.index'));
+    $this->withSession(['pin_unlocked_feature' => 'settings'])
+        ->post(route('settings.update'), [
+            'store_name' => 'Aurora Vetcare',
+            'receipt_paper_size' => '58mm',
+            'tax_enabled' => '0',
+            'tax_percentage' => '0',
+            'default_min_stock' => '12',
+            'initial_capital' => '5000000',
+        ])->assertRedirect(route('settings.index'));
 
-    $this->get(route('products.create'))
+    $this->withSession(['pin_unlocked_feature' => 'products'])
+        ->get(route('products.create'))
         ->assertOk()
         ->assertSee('value="12"', false);
 });
@@ -248,7 +257,8 @@ test('can export expenses csv', function () {
         'payment_method' => 'cash',
     ]);
 
-    $response = $this->get(route('backup.export-csv', ['type' => 'expenses']));
+    $response = $this->withSession(['pin_unlocked_feature' => 'backup'])
+        ->get(route('backup.export-csv', ['type' => 'expenses']));
     $response->assertOk();
     expect($response->streamedContent())->toContain('Biaya Listrik');
 });
