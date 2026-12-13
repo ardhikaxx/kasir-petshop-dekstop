@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SettingRequest;
+use App\Http\Requests\UpdatePinRequest;
+use App\Services\PinAccessService;
 use App\Services\StoreSettingService;
 use App\Services\ThermalPrinterService;
 use Exception;
@@ -98,5 +100,24 @@ class SettingController extends Controller
 
         return redirect()->route('settings.index')
             ->with('success', 'Seluruh data transaksi kasir berhasil dihapus dan dikosongkan.');
+    }
+
+    /**
+     * Update the 4-digit feature access PIN.
+     */
+    public function updatePin(UpdatePinRequest $request, PinAccessService $pinService): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        if (! $pinService->verify($validated['current_pin'])) {
+            return back()->withErrors([
+                'current_pin' => 'PIN saat ini tidak sesuai.',
+            ]);
+        }
+
+        $pinService->updatePin($validated['new_pin']);
+
+        return redirect()->route('settings.index')
+            ->with('success', 'PIN akses 4 digit berhasil diperbarui.');
     }
 }
