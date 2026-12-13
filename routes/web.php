@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\PinController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
@@ -93,9 +94,16 @@ Route::prefix('expenses')->name('expenses.')->group(function () {
 Route::prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingController::class, 'index'])->name('index');
     Route::post('/', [SettingController::class, 'update'])->name('update');
+    Route::post('/pin', [SettingController::class, 'updatePin'])->name('update-pin');
     Route::get('/printers', [SettingController::class, 'printers'])->name('printers');
     Route::post('/test-printer', [SettingController::class, 'testPrinter'])->name('test-printer');
     Route::post('/clear-transactions', [SettingController::class, 'clearTransactions'])->name('clear-transactions');
+});
+
+// Feature Access PIN Routes
+Route::prefix('pin')->name('pin.')->group(function () {
+    Route::post('/verify', [PinController::class, 'verify'])->name('verify');
+    Route::post('/reset', [PinController::class, 'reset'])->name('reset');
 });
 
 // Local Backup & Restore Routes
