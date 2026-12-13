@@ -40,7 +40,8 @@ test('can clear all transactions via artisan command and web route', function ()
 
     expect(Transaction::count())->toBe(1);
 
-    $response = $this->post(route('settings.clear-transactions'));
+    $response = $this->withSession(['pin_unlocked_feature' => 'settings'])
+        ->post(route('settings.clear-transactions'));
     $response->assertRedirect(route('settings.index'));
     $response->assertSessionHas('success');
 
