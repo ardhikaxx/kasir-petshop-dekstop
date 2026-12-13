@@ -112,15 +112,16 @@ test('print thermal endpoint delegates to thermal printer service when hardware 
 });
 
 test('settings update persists thermal printer preferences and test printer handles browser mode', function () {
-    $response = $this->post(route('settings.update'), [
-        'store_name' => 'Aurora Vetcare',
-        'receipt_paper_size' => '80mm',
-        'thermal_printer_mode' => 'network',
-        'thermal_printer_host' => '192.168.1.50',
-        'thermal_printer_port' => 9100,
-        'thermal_auto_cut' => '1',
-        'thermal_open_drawer' => '0',
-    ]);
+    $response = $this->withSession(['pin_unlocked_feature' => 'settings'])
+        ->post(route('settings.update'), [
+            'store_name' => 'Aurora Vetcare',
+            'receipt_paper_size' => '80mm',
+            'thermal_printer_mode' => 'network',
+            'thermal_printer_host' => '192.168.1.50',
+            'thermal_printer_port' => 9100,
+            'thermal_auto_cut' => '1',
+            'thermal_open_drawer' => '0',
+        ]);
 
     $response->assertRedirect(route('settings.index'));
 
@@ -131,7 +132,8 @@ test('settings update persists thermal printer preferences and test printer hand
         ->and(Setting::get('thermal_open_drawer'))->toBe('0');
 
     Setting::set('thermal_printer_mode', 'browser');
-    $testResponse = $this->postJson(route('settings.test-printer'));
+    $testResponse = $this->withSession(['pin_unlocked_feature' => 'settings'])
+        ->postJson(route('settings.test-printer'));
     $testResponse->assertStatus(422)
         ->assertJson(['success' => false]);
 });
