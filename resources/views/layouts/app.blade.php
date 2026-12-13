@@ -109,6 +109,18 @@
                     </svg>
                     <span>Backup</span>
                 </a>
+                <div style="margin-top:auto;padding-top:0.5rem;border-top:1px solid var(--border-light);">
+                    <form method="POST" action="{{ route('pin.reset') }}" onsubmit="return confirm('Yakin ingin mereset PIN akses kembali ke PIN default?');">
+                        @csrf
+                        <button type="submit" class="nav-link nav-link-reset">
+                            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                            <span>Reset PIN</span>
+                        </button>
+                    </form>
+                </div>
             </nav>
         </aside>
 
@@ -146,7 +158,7 @@
             </div>
         @endif
 
-        @if ($errors->any())
+        @if ($errors->any() && ! \Illuminate\Support\Facades\View::hasSection('suppress_top_errors'))
             <div style="padding:0.75rem 1.25rem 0 1.25rem;">
                 <div class="alert alert-danger">
                     <div>
